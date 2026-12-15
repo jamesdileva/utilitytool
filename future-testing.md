@@ -1,0 +1,63 @@
+# Future testing — smoke gate record & manual test plan
+
+Living record for the sprint smoke gates (see `AGENTS.md` → "Sprint workflow", step 5).
+Update this file + `WORKLOG.md` as items pass. A sprint gate is closed only when
+every box is checked or an explicit waiver with a reason is recorded here.
+
+## Sprint 0 (v0.1.0) — gate status: PARTIAL PASS
+
+| Check | Result | Date | Notes |
+|---|---|---|---|
+| Automated UI smoke (`npm run test:smoke`, Playwright/Edge, production build) | ✅ 11/11 | 2026-12-15 | All 10 tools exercised incl. uploads/downloads/error paths (see `test-results/`) |
+| Large real-world PDF (`scripts/test-large-pdf.mjs`) | ✅ Pass | 2026-12-15 | 284-page / 2.67 MiB PDF: UI reported 284 pages, extracted 1–10 and 11–20, merged back to exactly 20 pages |
+| Packaged exe launches + landing renders | ✅ Pass | 2026-12-15 | `utility-hub.exe` screenshot-verified |
+| Owner click-through (navigation/visual) | ✅ Pass | 2026-12-15 | "Clicked in and everything looked great" — features not yet tried by owner |
+| Owner feature checklist in the exe (below) | ⏳ Pending | — | Native dialogs + real files automation can't reach |
+
+**How to re-run the automated tests**
+
+```powershell
+npm run test:smoke                                      # build + 11-check UI smoke test
+node scripts/test-large-pdf.mjs <path-to-a-big-pdf>     # split 1-10 + 11-20, merge back, verify
+```
+
+## Dummy test docs (`test-docs/` — committed, intentionally flawed)
+
+| File | Tool | Try this | Expected result |
+|---|---|---|---|
+| `text-messy.txt` | Text Toolkit | Paste in → stats check | 10 words, 10 lines; `banana` appears 3×, plus duplicates/empty lines/mixed case |
+| `text-messy.txt` | Text Toolkit | "Trim each line", then "Remove duplicate lines", then "Remove empty lines" | Leading spaces gone from `cherry`; 8 unique lines after dedupe; 9 lines before dedupe minus its duplicates — verify counts as you go |
+| `text-messy.txt` | Text Toolkit | Find `banana`, replace with `orange`, Replace all | 3 replacements reported; `BANANA` (uppercase) untouched (replace is case-sensitive) |
+| `text-messy.txt` | Text Toolkit | UPPERCASE, then Sort A–Z | All-caps text, lines alphabetised |
+| `text-counts.txt` | Text Toolkit | Paste in | 17 words, 2 sentences, 1 line |
+| `json-valid.json` | JSON Formatter | Load file → Format (2 spaces) | Valid badge; tidy 2-space output |
+| `json-invalid.json` | JSON Formatter | Load/paste → look at error | Invalid flagged with line/column near the trailing comma on the `"tools"` array |
+| `json-minified.json` | JSON Formatter | Format, then Minify | Pretty-prints, then collapses back to one line |
+| `hash-abc.txt` | Hash / Checksum | Hash file contents as text `abc`, SHA-256 | `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`; paste it into Compare → Match |
+
+PDFs for manual tests: use any large local PDF (kept out of git — see `.gitignore` `/*.pdf`).
+The automated smoke script generates its own tiny PDF fixtures.
+
+## Manual feature checklist — packaged exe (pending)
+
+Run in `src-tauri/target/release/utility-hub.exe` (or the NSIS installer), not the browser:
+
+- [ ] **Merge:** drag-drop 2 real PDFs, reorder with ↑/↓, Merge → native Save dialog → open result, page order correct
+- [ ] **Split:** extract a range from a real PDF; then "Every page separate" on a small PDF and observe the sequential save dialogs in the exe
+- [ ] **Images → PDF:** drag in phone photos (one sideways — note it stays sideways), A4 style, open the PDF
+- [ ] **Compress:** real JPG photo → before/after sizes sane, image not visibly ruined; Download all works
+- [ ] **Convert:** PNG with transparency → JPG (white background expected) and → WebP
+- [ ] **QR:** generate link QR, scan with phone camera → correct URL; Wi-Fi QR joins the network
+- [ ] **JSON:** `json-invalid.json` error location is actually where the file is broken
+- [ ] **Text:** run the `test-docs/text-messy.txt` sequence above
+- [ ] **Password:** generate + copy into a text editor (clipboard works in the exe); passphrase mode reads sensibly
+- [ ] **Hash:** downloaded installer checksum — hash the setup `.exe`, compare with itself pasted in → Match
+- [ ] **Persistence:** star a favorite, use a tool (recents), close + reopen the exe → both survive
+- [ ] **Keyboard:** `Ctrl+K` focuses search on the dashboard; `Esc` returns from a tool
+- [ ] **Error paths:** password-protected PDF shows the friendly message (not a crash); HEIC photo shows the "export as JPG" message
+
+## Known limitations to observe during the manual pass
+
+- Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.
+- HEIC/RAW camera formats are unsupported by the browser canvas and fail with a plain-language message (by design — no heavyweight decoder in v1).
+- Encrypted PDFs can't be opened locally (`pdf-lib`); the tools say so instead of failing silently.

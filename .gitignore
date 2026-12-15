@@ -38,6 +38,9 @@ scratch/
 *.tmp
 test-results/
 
+# local test PDFs at repo root (real documents, possibly copyrighted — never commit)
+/*.pdf
+
 # tauri / packaging artifacts (built exes are release assets, not source)
 *.exe
 *.msi
