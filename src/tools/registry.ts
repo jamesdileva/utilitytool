@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Fingerprint, KeyRound, Layers, Minimize2, PenLine, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
+import { ArrowLeftRight, Braces, Fingerprint, KeyRound, Layers, Minimize2, PenLine, PenTool, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
 import type { ToolDef } from "./types";
 
 /**
@@ -169,6 +169,31 @@ export const TOOLS: ToolDef[] = [
       ],
     },
     load: () => import("./document-writer"),
+  },
+  {
+    id: "pdf-annotate",
+    name: "Annotate & Sign PDFs",
+    tagline: "Text, notes, pen, highlights and your signature — baked into a new PDF.",
+    category: "PDF",
+    icon: PenTool,
+    keywords: ["annotate pdf", "sign pdf", "signature", "fill and sign", "markup pdf", "highlight pdf", "acrobat alternative"],
+    guide: {
+      steps: [
+        "Open a PDF. Use ‹ › / page number to move around, Fit/100/150/200% to zoom. Annotations stick to the page you add them on.",
+        "Pick a tool, then click or drag on the page: Text (click to place), Note (sticky marker), Pen (freehand drag), Arrow/Rectangle/Ellipse (drag), Highlight (drag a translucent box over text).",
+        "Click any annotation with the Select tool to edit it in the panel below the page — wording, font, colour, stroke width, opacity — or drag it somewhere better. Delete key removes it; Undo/Redo covers mistakes.",
+        "Signature: draw it on the pad (or upload an image), then click the page where it belongs. Drag to move, slider to resize.",
+        "Save annotated PDF — everything is flattened into a new file; your original is never modified.",
+      ],
+      tips: [
+        "This is Acrobat's daily core without the subscription — deliberately no certified e-signature claims: a placed signature here is an image copy, fine for everyday forms, not a cryptographic signature.",
+        "Annotations are stored relative to the page, so zooming in and out never shifts them. Rotated (landscape) pages are the exception — check the exported file if a page was sideways.",
+        "Password-protected PDFs can't be annotated locally — remove the password in your reader first.",
+        "Date stamp button drops today's date as a ready-made text box — handy on forms.",
+        "Big documents (hundreds of pages) render one page at a time, so jumping to page 200 stays light.",
+      ],
+    },
+    load: () => import("./pdf-annotate"),
   },
   {
     id: "qr-generator",

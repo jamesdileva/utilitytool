@@ -175,10 +175,44 @@ library, lazy chunk, fully offline generation).
   `npm run tauri build` ✅ sizes recorded (note the lazy `docx` chunk size honestly). Sample doc with
   every syntax feature: `test-docs/document-sample.md`.
 
-### Sprint 8 — PDF Annotate & Sign ("Acrobat, minus Acrobat")
-- **In:** render pages in-app (`pdf.js`, lazy), add/move/delete text notes, arrows/freehand, drawn or uploaded signature + date stamp, flatten and save a new PDF.
-- **Out:** editing underlying text, certified e-signatures/legal workflows, OCR. (Redaction-like cover boxes must be labelled visual-only if they ever ship.)
-- **Exit:** annotate+sign a real multi-page PDF in the exe; signed output reopens with annotations visible.
+### Sprint 8 — PDF Annotate & Sign ("Acrobat, minus Acrobat") ✅ implemented (core tier; human gate deferred to end-of-project)
+**Owner decisions:** scope = **core annotations** (form filling deferred, continuous-scroll deferred);
+signature = **draw pad + upload**. All signatures are convenience images flattened into the PDF —
+the guide states plainly they are *not* certified legal e-signatures.
+
+- **Rendering (must):** `pdfjs-dist` lazy-loaded by this tool only, worker via Vite `?url` asset
+  (works in browser + Tauri webview; verified in build). Current-page canvas render with
+  cancellation on page/zoom change, prev/next + page-number input, zoom Fit/100/150/200%.
+  Password-protected files fail with the friendly plain-language message (pdf.js password exception
+  mapped). Rotated pages: rendering follows pdf.js; flatten alignment on rotated pages is a stated
+  limitation to verify in manual testing.
+- **Annotations (must)** — per-page, stored in relative (0–1) page coordinates so zoom can't drift them:
+  text boxes (click-to-place, content/font family+style/size/colour in the inspector), sticky notes,
+  freehand pen strokes, arrows/rectangles/ellipses, translucent highlight rectangles, and a one-click
+  date stamp. Create by tool-click/drag; select by clicking; drag to move; Delete key/button removes;
+  inspector edits the selected item (text, colour, stroke width, opacity, font size, signature width).
+  Undo/redo over annotation snapshots.
+- **Signature (must):** draw pad (pointer canvas → transparent PNG) **or** upload a signature image;
+  either becomes a placeable overlay (click to place, drag to move, width/opacity sliders).
+- **Flatten/export (must):** `pdf-lib` draws every annotation into a *new* PDF (original untouched):
+  text with standard fonts, highlight rectangles (opacity), pen strokes as joined segments with round
+  joints, shape strokes, note markers, embedded signature PNGs. Coordinate flip (pdf.js top-left →
+  PDF bottom-left) handled in one tested conversion helper (`flatten.ts`) — this is the sprint's
+  highest-risk code and gets a visual screenshot check.
+- **Draft stretch (only if core lands clean):** reuse Sprint 4 `saveDraft` directly to persist
+  {file blob + annotations JSON} behind the opt-in toggle. Not an exit blocker.
+- **Out:** form-field filling (deferred candidate), continuous multi-page scroll view (deferred),
+  editing underlying text/images, certified e-signatures/legal workflows, OCR, redaction (visual
+  cover boxes would mislead — excluded), comments/collaboration, PDF layers/attachments.
+- **Architecture:** `src/tools/pdf-annotate/{index.tsx, types.ts, flatten.ts, SignaturePad.tsx}` —
+  SVG overlay (`viewBox` = page points) for strokes/shapes/highlights + positioned DOM for
+  text/notes/signatures; pdf.js and pdf-lib both lazy (tool chunk only).
+- **Exit criteria:** annotate+sign a real multi-page PDF in the exe, reopened output shows every
+  annotation in the right place · `npm run build` ✅ · smoke extended (open fixture → canvas renders →
+  text annotation → signature pad stroke → place → undo → export `%PDF-` + page-count assert) ✅
+  recorded · screenshot-verified overlay/flatten alignment · `npm run tauri build` ✅ sizes recorded
+  (pdf.js chunk reported honestly). Manual checklist in `future-testing.md` (284-page navigation,
+  zoom-change alignment, encrypted file, rotated page behaviour).
 
 ### Candidate pool (post-Sprint 8, pick by value/effort when we get there)
 

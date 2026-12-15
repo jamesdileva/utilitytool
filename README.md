@@ -17,6 +17,7 @@ Open the app and you land on a dashboard of tools — each card says what the to
 | **Merge & Reorder PDFs** | Join PDFs into one, in your order (job-application / study / rental packs are guided presets) |
 | **Split & Extract PDFs** | Split by page range or extract pages into a new PDF |
 | **Images → PDF** | Turn a stack of photos/scans into one PDF |
+| **Annotate & Sign PDFs** (Sprint 8) | Text, notes, pen, highlights, arrows, signature — flattened into a new PDF |
 | **Compress Images** | Batch-shrink JPG/PNG/WebP with before/after sizes |
 | **Convert & Resize Images** | PNG ↔ JPG ↔ WebP, plus resize |
 | **Image Editor** (Sprint 6) | Levels/curves/histogram, presets, clone stamp & retouch brushes, perspective & liquify, overlays — Photoshop's daily 90%, simplified |
