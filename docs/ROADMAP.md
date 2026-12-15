@@ -64,6 +64,42 @@ Keyboard: `/` or Ctrl+K focuses search, Esc back to dashboard. Empty/error state
 ### Sprint 5 — Windows packaging 🚀
 Tauri release build: NSIS installer + portable exe from `src-tauri/target/release/`. Clean-machine smoke test (no Node/Rust). README install/run instructions. Signing decision documented. *Exit criteria:* exe runs every tool on a machine that never saw the source.
 
+## Later sprints — simplified flagship clones (the "90% rule")
+
+Owner direction (2026-12-15): after v1, simplify the big paywalled programs people rent monthly
+(Photoshop, Word, Acrobat…) to **~90% of daily-use features with 10% of the interface** — one screen,
+presets/templates over options, zero bloat. Honest exclusions stay excluded (no generative AI, no
+pixel-perfect Word pagination, no plugin ecosystems). Two guardrails still apply: 100% local,
+and each clone is still 1–2 jobs shipped as its own tool page.
+
+### Sprint 6 — Image Editor Lite ("Photoshop, minus Photoshop")
+- **In:** one image at a time — crop (free + aspect presets), rotate/flip, brightness/contrast/saturation/exposure sliders, filter presets (B&W, sepia, blur, sharpen), text overlay, draw/arrow annotation, resize, export JPG/PNG/WebP, simple undo history.
+- **Out:** layers, masks/selections, PSD, content-aware/generative fill, batch (Compress/Convert tools already cover batch).
+- **Exit:** a real photo edited end-to-end in the exe; smoke test covers crop+adjust+export.
+
+### Sprint 7 — Document Writer ("Word, minus Word")
+- **In:** formatted writing surface (headings, bold/italic, lists, alignment) with live page preview, templates (letter, résumé outline, invoice), export PDF + DOCX (+ plain text/HTML), drafts autosaved on-device (needs Sprint 4 IndexedDB).
+- **Out:** tracked changes, comments/collaboration, macros, pixel-perfect Word pagination (preview is honest about flow, not identical).
+- **Exit:** a template letter exported to PDF and DOCX that opens cleanly in Word/LibreOffice.
+
+### Sprint 8 — PDF Annotate & Sign ("Acrobat, minus Acrobat")
+- **In:** render pages in-app (`pdf.js`, lazy), add/move/delete text notes, arrows/freehand, drawn or uploaded signature + date stamp, flatten and save a new PDF.
+- **Out:** editing underlying text, certified e-signatures/legal workflows, OCR. (Redaction-like cover boxes must be labelled visual-only if they ever ship.)
+- **Exit:** annotate+sign a real multi-page PDF in the exe; signed output reopens with annotations visible.
+
+### Candidate pool (post-Sprint 8, pick by value/effort when we get there)
+
+| Candidate | Replaces | Local feasibility | Notes |
+|---|---|---|---|
+| Audio Trim & Convert | audio editor sites | ✅ WebAudio: trim/fade/normalize → WAV | MP3 encode needs a small encoder lib; WAV first |
+| Duplicate File Finder | duplicate cleaners (often scareware-paywall) | ✅ Desktop-only: Tauri fs scan + SHA-256 (reuses Hash tool) | Exe-only superpower; review-before-delete UX |
+| Batch Rename | bulk rename tools | ✅ Desktop-only: preview list, numbering/find-replace patterns | Exe-only; undo = rename back plan |
+| Local Notes | note apps (account-walled) | ✅ Markdown + IndexedDB drafts (Sprint 4) | Daily-driver tool; search included |
+| CSV/Sheets Lite | spreadsheet sites | ⚠️ Viewer/sort/filter/convert CSV↔XLSX feasible; full formula engine is a spreadsheet — scope hard | "90%" = view + clean + convert, not Excel |
+| Password Vault | 1Password-style managers | ⚠️ AES-GCM vault is doable, but security-critical | Only with dedicated tests + threat model; high bar |
+| Video Trim/Mute/Resize | video editor sites | ⚠️ ffmpeg.wasm (~30 MB) or native sidecar — evaluate later | Deferred until packaging cost is accepted deliberately |
+| Background Remover / Upscaler | AI photo sites | ⚠️ ONNX models work locally but model files are heavy | Deferred; honesty about quality limits required |
+
 ## Explicitly deferred (with reasons — revisit quarterly)
 
 | Idea | Why deferred |

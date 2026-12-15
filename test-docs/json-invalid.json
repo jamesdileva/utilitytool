@@ -1,0 +1,5 @@
+{
+  "project": "utility-hub-test",
+  "tools": ["pdf-merge", "pdf-split",],
+  "nested": { "valid": true, "count": 3 }
+}

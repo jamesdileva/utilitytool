@@ -2,6 +2,16 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 0 human smoke (partial) + later-sprint flagship backlog
+
+**Owner smoke pass (partial):** clicked through the exe — navigation/visuals look great. Features not yet tried by owner in the exe, so the Sprint 0 gate stays **partially open**: the manual feature checklist now lives in `future-testing.md` (root) and Sprint 1+ planning is not blocked, but the checklist items remain tracked there until done or waived.
+
+**Large-PDF test (agent-run, real file):** owner placed a 284-page / 2.67 MiB PDF at the repo root. New `scripts/test-large-pdf.mjs` drives the real UI: Split & Extract pages 1–10 and 11–20 → merged back → verified exactly 20 pages with pdf-lib. **Pass.** Root PDFs are now gitignored (`/*.pdf`) — test documents never get committed.
+
+**Test fixtures:** `test-docs/` dummy docs with known expected outcomes — `text-messy.txt` (duplicates ×3 `banana`, empty lines, mixed case: 10 words/10 lines, 8 unique lines), `text-counts.txt` (17 words, 2 sentences), valid/invalid/minified JSON (invalid = trailing comma for the line:col error), `hash-abc.txt` (SHA-256 known answer). Full test menu in `future-testing.md`.
+
+**Backlog decision (owner):** all three flagship lites are wanted as later sprints under a **"90% of daily features, 10% of the interface"** rule — Sprint 6 Image Editor Lite, Sprint 7 Document Writer, Sprint 8 PDF Annotate & Sign, plus a candidate pool (audio trim, duplicate finder, batch rename, local notes, CSV lite, vault, video, background remover). Scoped in `docs/ROADMAP.md` → "Later sprints". No code yet — each gets its own Plan/Scope sprint when its turn comes.
+
 ## 2026-12-15 — Sprint process adopted + automated smoke gate (Sprint 0)
 
 **Decision (owner):** every sprint follows Plan → Scope → Implement → Test → Smoke gate (together) → Commit & push, with no sprint starting until the previous smoke gate is recorded. Codified in `AGENTS.md` ("Sprint workflow") and the checklist at the top of `docs/ROADMAP.md`. Sprints land via `sprint-N-<slug>` branches merged to `main`.
