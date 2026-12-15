@@ -2,6 +2,12 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 5: Windows packaging & hardening closer (in progress)
+
+**Plan/scope:** see `docs/ROADMAP.md` Sprint 5 (expanded). Packaging shipped in Sprint 0; this closer covers the remainders: clean-room test harness (no Sandbox/VM available — verified `WindowsSandbox.exe` absent; isolated-copy + stripped-PATH + temp-profile substitute, true clean-machine run stays on `future-testing.md`), signing decision (artifacts verified `NotSigned` → ship unsigned v1 with SmartScreen instructions + SHA-256 checksums via `scripts/release-checksums.ps1`, revisit certs only for public distribution), single-instance window focus, README install hardening. Out: updater, signing purchase, file associations, other OSes.
+
+_Status: implementing…_
+
 ## 2026-12-15 — Sprint 8: PDF Annotate & Sign (planned — core tier)
 
 **Owner decisions:** core annotations only (form filling + continuous scroll deferred as separate candidates); signature by draw pad **and** upload, explicitly convenience images — not certified e-signatures (guide states this). Rendering via lazy `pdfjs-dist` with Vite worker asset; annotations in relative page coordinates over an SVG/DOM overlay; flatten via pdf-lib in one coordinate-conversion helper (flagged highest-risk). Draft persistence is a stretch, not an exit blocker. Out: underlying-text editing, legal e-sign, redaction/OCR/collaboration. Full scope in `docs/ROADMAP.md` Sprint 8.

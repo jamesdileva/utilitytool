@@ -68,8 +68,14 @@ JSON Formatter, Hash/Checksum, Text Toolkit, Password Generator. Workflow preset
 - **Out:** new tools (Sprint 6+ owns those), cloud sync, drafts ON by default, auto-restore, code signing (Sprint 5 remainder), clean-machine test.
 - **Exit criteria:** `npm run build` ✅ · `npm run test:smoke` ✅ (new count recorded) · `npm run tauri build` ✅ sizes recorded · airplane-mode: full app usable offline in the exe (no network calls exist to fail; verified by code audit + exe smoke). Human `future-testing.md` pass **deferred by owner to the end** — notes come back for a hardening pass; recorded as an explicit deferral in WORKLOG, not a silent skip.
 
-### Sprint 5 — Windows packaging 🚀
-Tauri release build: NSIS installer + portable exe from `src-tauri/target/release/`. Clean-machine smoke test (no Node/Rust). README install/run instructions. Signing decision documented. *Exit criteria:* exe runs every tool on a machine that never saw the source.
+### Sprint 5 — Windows packaging & hardening closer 🚧 (in progress, branch `sprint-5-hardening`)
+Packaging itself shipped in Sprint 0 (NSIS/MSI/portable exe every sprint since). This closer finishes the original Sprint 5 remainders:
+- **Clean-room test (must):** no Windows Sandbox/VM on the dev machine (verified), so the honest substitute is `scripts/clean-room.ps1` — copies the built exe *outside* the repo to an isolated folder, launches it with a stripped PATH (no Node/Rust on it) and a fresh temp profile (LOCALAPPDATA/APPDATA), screenshots the landing inside the packaged exe, and verifies clean close. A true clean-machine run (friend/family PC or Sandbox-enabled machine) stays on the `future-testing.md` checklist — recorded, not faked.
+- **Signing decision (must, documented):** artifacts verified `NotSigned`. Decision: ship v1 unsigned with SmartScreen instructions ("More info → Run anyway") + SHA-256 checksums published per release via `scripts/release-checksums.ps1`; revisit code-signing (OV/EV cert cost + identity) only when distributing publicly beyond the owner.
+- **Single-instance (must):** second launch focuses the existing window instead of spawning duplicates (Tauri single-instance plugin).
+- **README install instructions (must):** installer vs portable exe, SmartScreen steps, WebView2 requirement/troubleshooting, checksum verification.
+- **Out:** auto-updater, code-signing purchase, macOS/Linux, file associations/deep-links, window-state persistence plugin.
+- **Exit criteria:** clean-room script passes with screenshot · `npm run build` + `npm run test:smoke` ✅ · `npm run tauri build` ✅ sizes+signature status recorded · README reviewed as a first-time installer would read it. Human clean-machine + SmartScreen walkthrough deferred to `future-testing.md` end-of-project pass (recorded, not skipped silently).
 
 ## Later sprints — simplified flagship clones (the "90% rule")
 
