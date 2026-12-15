@@ -19,6 +19,7 @@ Open the app and you land on a dashboard of tools — each card says what the to
 | **Images → PDF** | Turn a stack of photos/scans into one PDF |
 | **Compress Images** | Batch-shrink JPG/PNG/WebP with before/after sizes |
 | **Convert & Resize Images** | PNG ↔ JPG ↔ WebP, plus resize |
+| **Image Editor** (Sprint 6) | Levels/curves/histogram, presets, clone stamp & retouch brushes, perspective & liquify, overlays — Photoshop's daily 90%, simplified |
 | **QR Code Generator** | Text/URL/Wi-Fi QR codes, custom size/color, PNG/SVG |
 | **JSON Formatter** | Format, validate (with useful errors), minify |
 | **Hash / Checksum** | SHA-256 etc. of text or files; compare two hashes |

@@ -2,6 +2,17 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 6: Image Editor Lite (planned, fuller tier)
+
+**Owner direction:** ship the valuable Photoshop edits, not rotate/crop (every phone already does those).
+Chosen scope: **fuller tier** — Tier A correction (exposure/levels/curves/histogram/sharpen/clarity/vibrance/temperature), Tier B one-click presets, Tier C retouch brushes (clone stamp, spot fix, dodge/burn, red-eye, whiten, skin smooth), Tier D pro transform (**perspective straighten first**, then liquify push/pinch), Tier E text/photo/shape overlays. AI background removal explicitly deferred to a later research spike (model bundling size/quality risk) — not promised in Sprint 6. Full scope, architecture, working-size cap (2560px, disclosed in UI), and exit criteria in `docs/ROADMAP.md` Sprint 6.
+
+**Delivered (fuller tier, all groups):** `src/tools/image-editor/` — `engine.ts` (Levels+curves LUT, vibrance/temperature/highlights/shadows/sepia/mono pixel stage, unsharp clarity/sharpen, patch brushes, liquify displacement, homography perspective warp at grid 40), `presets.ts` (7 looks), `index.tsx` (Adjust with live histogram + clickable/draggable curve editor + levels sliders + mono channel mix; Retouch brushes — clone stamp with settable source, spot fix, dodge/burn, red-eye, whiten, skin smooth, liquify push/pinch/bloat; Transform — drag crop + ratios, rotate/flip/fine-rotate, 4-corner perspective with live warp; Composite — text/photo overlays with blend modes, rect/ellipse/arrow shapes; undo/redo history, zoom fit/50/100/200, export JPG/PNG/WebP with quality+resize). Working canvas capped at 2560px with in-UI disclosure. Registered as tool #11 (`image-editor`, Images category) with guide.
+
+**Explicitly out, recorded for end-of-project discussion (owner):** generative fill + content-aware removal flagged as most worth evaluating later — both need AI models (bundled-ONNX exe bloat vs first-use download breaking offline/zero-setup) vs classical approximations (clone/spot ship now). Same evaluation for AI background removal. Layers/PSD/masks/batch/RAW/CMYK/panorama remain out.
+
+**Verification:** `npm run build` ✅ (editor lazy chunk 46 KB) · `npm run test:smoke` **15/15** ✅ (new editor check: open→Vivid preset→dodge stroke→undo→export; smoke caught a canvas fit-zoom collapse bug, fixed) · real-photo drive-through ✅ (900×620 generated photo: perspective handles dragged → live warp → applied; text overlay added/selected — screenshots inspected, mesh grid raised 24→40 for edge quality) · `npm run tauri build` ✅ NSIS 2.36 MiB / MSI 3.41 MiB, exe launch-verified. Human real-photo checklist in `future-testing.md` (deferred to end-of-project per owner).
+
 ## 2026-12-15 — Sprint 4: Polish & persistence (in progress)
 
 **Plan/scope:** see `docs/ROADMAP.md` Sprint 4 (expanded). In: opt-in IndexedDB drafts (OFF by default, Restore/Discard banner, never auto-restore) for the 6 file/text tools; a11y (link cards, heading focus, labels); empty-state disabling + multi-download warnings; smoke extended (keyboard, drafts round-trip). Out: new tools, sync, signing, clean-machine test.

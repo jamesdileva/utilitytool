@@ -79,10 +79,64 @@ presets/templates over options, zero bloat. Honest exclusions stay excluded (no 
 pixel-perfect Word pagination, no plugin ecosystems). Two guardrails still apply: 100% local,
 and each clone is still 1–2 jobs shipped as its own tool page.
 
-### Sprint 6 — Image Editor Lite ("Photoshop, minus Photoshop")
-- **In:** one image at a time — crop (free + aspect presets), rotate/flip, brightness/contrast/saturation/exposure sliders, filter presets (B&W, sepia, blur, sharpen), text overlay, draw/arrow annotation, resize, export JPG/PNG/WebP, simple undo history.
-- **Out:** layers, masks/selections, PSD, content-aware/generative fill, batch (Compress/Convert tools already cover batch).
-- **Exit:** a real photo edited end-to-end in the exe; smoke test covers crop+adjust+export.
+### Sprint 6 — Image Editor Lite ("Photoshop, minus Photoshop") ✅ implemented (fuller tier; human gate deferred to end-of-project)
+**Goal (owner direction):** not phone-gallery rotate/crop — the valuable pro edits people pay for:
+correct a badly shot photo, retouch skin/blemishes, fix red-eye, straighten a keystoned document
+photo, rescue a scanned page. One image, one screen, presets over panels.
+
+**Baseline (included, not the headline):** open JPG/PNG/WebP (HEIC still out), crop ratios + free crop,
+rotate 90°/flip/fine-rotate, zoom fit/100% in a scroll viewport, undo/redo history, export
+JPG/PNG/WebP with quality + resize. Working canvas capped at 2560px longest edge (UI discloses
+downscale from originals — honest limit, existing Compress tool covers full-res batch work).
+
+**Tier A — Correction (must):** exposure, brightness, contrast, saturation, vibrance, temperature/tint,
+highlights/shadows, sharpen, clarity (local contrast), basic Levels (black/white point + gamma),
+master RGB Curves editor (draggable points), live histogram. Fast path via `ctx.filter`; LUT/pixel
+ops for vibrance/temperature/levels/curves; slider input throttled to animation frames.
+
+**Tier B — Presets (must):** one-click looks that set the Tier A state (non-destructive, resettable):
+Vivid Pop, Matte Fade, Warm Film, Cool Clean, Portrait Soft, Mono (B&W with channel-mix weights),
+Sepia. No AI "filters" — only math we can explain.
+
+**Tier C — Retouch brushes (must):** common brush size/opacity, interpolated dabs along strokes:
+clone stamp (click sets source, stroke paints the offset sample), spot fix (blurred sampled patch —
+labelled honestly, *not* content-aware), dodge, burn, red-eye (desaturate/darken reds under brush),
+teeth whiten (brighten + desaturate highlights under brush), skin smooth (blend a blurred copy).
+
+**Tier D — Pro transform (must, owner chose fuller tier; perspective first):**
+1. **Perspective straighten:** draggable 4-corner quad over the image, live triangle-mesh warp
+   preview, Apply bakes (transparent corners kept or edge-extend fill choice).
+2. **Liquify lite:** push (drag displaces pixels), pinch/bloat brushes with falloff, strength control.
+   Defaults stay subtle — cartoonish results are the user's choice, warned in the guide.
+
+**Tier E — Composite/annotate (must):** text overlays (text/size/colour/bold, drag to move, delete),
+photo overlay (add image, drag/scale/opacity, blend modes: normal/multiply/screen/overlay/soft-light),
+shape/arrow drawing for screenshots. Overlays stay editable until export flatten.
+
+**Out (explicit):** layers/masks/selection tools (lasso/magic wand), PSD read/write, generative fill,
+content-aware object removal, AI background removal (most-demanded but model-size/quality risk —
+separate research spike after Sprint 6, not promised here), batch editing, RAW/HEIC, CMYK/print,
+panorama/HDR merge.
+
+> **End-of-project discussion list (owner, 2026-12-15):** revisit the "Out" items once the core
+> editor ships — especially **generative fill** and **content-aware removal**, which may be worth
+> adding. Honest constraint to evaluate then: both need AI models. Options to weigh at that time:
+> bundled ONNX models (exe size balloons past the current 2.3 MB), a user-downloaded model pack on
+> first use (breaks the offline, zero-setup promise), or classical patch-based approximations
+> (Sprint 6's clone/spot tools — no magic claimed). Same evaluation applies to AI background
+> removal. No decision until that discussion.
+
+**Architecture:** `src/tools/image-editor/` — `index.tsx` (state/history/layout), `engine.ts`
+(pixel LUTs, patch brushes, triangle warp, liquify displacement — pure-ish, canvas-in/out),
+`presets.ts`, `panels.tsx` (Adjust/Retouch/Transform/Overlay UI), `types.ts`. Pipeline: base canvas
+(baked edits: brushes/warp/crop) → adjustments baked at render → overlays → export canvas.
+Registry entry + guide (with honest "working size" and liquify warnings) ships with the tool.
+
+**Exit criteria:** Tiers A–E all functional · `npm run build` ✅ · smoke extended (open→preset→brush
+stroke→undo→export download) ✅ recorded · `npm run tauri build` ✅ sizes recorded · manual checks
+added to `future-testing.md` (real photo: exposure rescue, clone-stamp object removal, red-eye flash
+photo, keystoned document straightened) — human pass deferred to end-of-project per owner, automated
+gate must pass before merge.
 
 ### Sprint 7 — Document Writer ("Word, minus Word")
 - **In:** formatted writing surface (headings, bold/italic, lists, alignment) with live page preview, templates (letter, résumé outline, invoice), export PDF + DOCX (+ plain text/HTML), drafts autosaved on-device (needs Sprint 4 IndexedDB).
