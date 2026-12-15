@@ -266,13 +266,44 @@ one harmless app uninstalled via the tool + leftover scan listed its keys · `np
 `cargo test`, `npm run test:smoke` (desktop-only notices + cards), `npm run tauri build` ✅ recorded.
 Manual safety checklist in `future-testing.md` — real deletions only on sacrificial copies first.
 
-### Sprint 10 — Audio Trim & Video Trim (separate tools, planned sketch)
-Owner direction: offer **video trim** and **audio trim as a separate tool** (most audio people handle
-comes from video, but audio-only files deserve their own simple path; a future "extract audio from
-video" action can bridge them). Audio: WebAudio decode → waveform trim, fade in/out, volume/normalize,
-export WAV first (MP3 encoder evaluated). Video: the ffmpeg decision (wasm ~30 MB lazy chunk vs native
-sidecar binary size) gets its own Plan checkpoint — codec-copy trimming is fast but keyframe-bound,
-re-encode is precise but slow; no promise until that spike. Not part of Sprint 9.
+### Sprint 10 — Audio Trimmer ✅ implemented (owner split: audio here, video = Sprint 11)
+**Owner decisions:** separate Audio tool now (most audio people handle comes from video, but audio-only
+files deserve their own simple path); exports **WAV + MP3**; feature tier = trim core **+ speed**.
+
+- **Input (must):** WAV/MP3/OGG/M4A (WebAudio `decodeAudioData` — codec support follows the system);
+  undecodable/oversized files fail with a plain message (warn past ~200 MB decoded — in-memory model).
+- **Waveform editor (must):** peak waveform canvas (min/max columns from channel data), drag to select
+  the trim region with handles + numeric start/end (seconds), zoom-to-selection not in v1. Selection
+  duration / resulting size estimate shown before export.
+- **Edits (must):** trim to selection; fade-in/fade-out (0–5 s, applied at the selection edges);
+  volume gain slider (−24…+12 dB with clipping warning) **or** Normalize (peak → −1 dBFS) — one or the
+  other per export; speed 0.5×–2× rendered offline (pitch follows tape-style; labelled honestly,
+  no pitch-preserving stretch in v1).
+- **Preview (must):** play selection / play full via AudioBufferSource + GainNode, stop, loop-selection
+  toggle. Preview applies gain/fades audibly where cheap (gain node + scheduled fade ramps).
+- **Export (must):** WAV (own PCM16 encoder in `src/lib/audio.ts`, interleaved, keeps channels/rate)
+  and MP3 (`@breezystack/lamejs`, lazy in-tool chunk, 128/192/320 kbps select). Render pipeline:
+  OfflineAudioContext applies speed → trim slicing is sample-accurate reads from the decoded buffer →
+  gain/normalize + fade envelope computed on samples → encode. Filename from source stem + suffix.
+- **Out:** pitch-preserving stretch, reverse (deferred candidate), effects/EQ/reverb, multitrack,
+  OGG/FLAC encoding, metadata editing, recording.
+- **Architecture:** `src/tools/audio-trimmer/{index.tsx, wav.ts, peaks.ts}` + shared sample math
+  (fades/gain/normalize) in `src/lib/audio.ts` so Sprint 11 video-audio can reuse it. Registry +
+  guide (memory limits, speed = tape-style pitch change, MP3 is lossy by design).
+- **Exit criteria:** trim a real voice clip (selection + fade + normalize) → WAV and MP3 both play back
+  at the expected duration (±0.1 s) · `npm run build` ✅ · smoke extended (generated WAV fixture →
+  decode → trim via UI/numeric → export WAV header/duration + MP3 header asserts) ✅ recorded ·
+  `npm run tauri build` ✅ sizes recorded. Manual checks in `future-testing.md` (real voice memo,
+  podcast snippet from a video's extracted audio later, clipping audibility).
+
+### Sprint 11 — Video Trimmer (planned sketch — spike first)
+Owner split puts video after audio. **First task is a spike, not code:** measure (a) ffmpeg.wasm lazy
+chunk (~30 MB, pure webview, slow re-encode) vs (b) native ffmpeg sidecar binary (fast codec-copy cuts,
+precise re-encode, but exe grows by tens of MB and needs sidecar packaging/signing thought).
+Deliverable of the spike: a measured recommendation + owner checkpoint. Tentative scope after that:
+video trim by timecodes with preview thumbnail strip, re-encode or copy mode labelled honestly
+(keyframe-bound copy cuts vs precise re-encode), **audio-only export** (the bridge to Sprint 10's tool),
+MP4/WebM/H264 constraints stated plainly. No promise until the spike reports.
 
 ### Candidate pool (post-Sprint 8, pick by value/effort when we get there)
 

@@ -89,6 +89,32 @@ async function main() {
   writeFileSync(pdfSplit, await makePdf(3));
   writeFileSync(png, PNG_1PX);
 
+  // 2-second stereo 440 Hz tone WAV fixture (PCM16) for the audio trimmer.
+  const tonePath = path.join(FIX, "tone.wav");
+  {
+    const rate = 44100;
+    const frames = rate * 2;
+    const buf = Buffer.alloc(44 + frames * 4);
+    buf.write("RIFF", 0);
+    buf.writeUInt32LE(36 + frames * 4, 4);
+    buf.write("WAVEfmt ", 8);
+    buf.writeUInt32LE(16, 16);
+    buf.writeUInt16LE(1, 20);
+    buf.writeUInt16LE(2, 22);
+    buf.writeUInt32LE(rate, 24);
+    buf.writeUInt32LE(rate * 4, 28);
+    buf.writeUInt16LE(4, 32);
+    buf.writeUInt16LE(16, 34);
+    buf.write("data", 36);
+    buf.writeUInt32LE(frames * 4, 40);
+    for (let i = 0; i < frames; i += 1) {
+      const v = Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 0.5 * 32767);
+      buf.writeInt16LE(v, 44 + i * 4);
+      buf.writeInt16LE(v, 44 + i * 4 + 2);
+    }
+    writeFileSync(tonePath, buf);
+  }
+
   // Launch Vite's bin directly with Node: cross-platform, no shell (avoids DEP0190 noise).
   const preview = spawn(
     process.execPath,
@@ -121,8 +147,8 @@ async function main() {
   try {
     await check("landing: 10 tool cards + search filters", async () => {
       await page.goto(BASE, { waitUntil: "networkidle" });
-      assert((await page.locator("article").count()) === 16, "expected 16 tool cards");
-      assert((await page.locator('a[href^="#/tool/"]').count()) === 16, "expected 16 tool card links");
+      assert((await page.locator("article").count()) === 17, "expected 17 tool cards");
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 17, "expected 17 tool card links");
       await shot("landing");
       await page.getByPlaceholder(/Search tools/).fill("join pdf");
       await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
@@ -249,6 +275,30 @@ async function main() {
       await page.waitForTimeout(400);
       const name = await clickDownload(page.getByRole("button", { name: /Export edited photo/ }));
       assert(name.endsWith(".jpg"), `expected jpg download, got ${name}`);
+    });
+
+    await check("audio-trimmer: trim tone 0.5-1.5s -> WAV duration + MP3 frame asserts", async () => {
+      await tool("audio-trimmer", "Audio Trimmer");
+      await upload(tonePath);
+      await page.getByText(/tone\.wav/).first().waitFor();
+      await page.waitForTimeout(600); // decode + waveform draw
+      await page.getByLabel("Trim start in seconds").fill("0.5");
+      await page.getByLabel("Trim end in seconds").fill("1.5");
+      await shot("audio-trimmer");
+      const downloadPath = async (locator) => {
+        const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), locator.click()]);
+        return dl.path();
+      };
+      const wavBytes = readFileSync(await downloadPath(page.getByRole("button", { name: /Export WAV/ })));
+      assert(wavBytes.subarray(0, 4).toString() === "RIFF", "WAV export missing RIFF header");
+      const wavRate = wavBytes.readUInt32LE(24);
+      const wavCh = wavBytes.readUInt16LE(22);
+      const wavDur = wavBytes.readUInt32LE(40) / (wavRate * wavCh * 2);
+      assert(Math.abs(wavDur - 1) < 0.1, `expected ~1.0s WAV after trim, got ${wavDur.toFixed(2)}s`);
+      await page.getByLabel("Export format").selectOption("mp3");
+      const mp3Bytes = readFileSync(await downloadPath(page.getByRole("button", { name: /Export MP3/ })));
+      assert(mp3Bytes.length > 5000, `MP3 export suspiciously small (${mp3Bytes.length} bytes)`);
+      assert(mp3Bytes[0] === 0xff && (mp3Bytes[1] & 0xe0) === 0xe0, "MP3 export missing frame-sync header");
     });
 
     await check("qr-generator: live preview + PNG download", async () => {

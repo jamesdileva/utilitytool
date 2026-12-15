@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Copy, Eraser, Fingerprint, KeyRound, Layers, Minimize2, PenLine, PenTool, Pencil, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
+import { ArrowLeftRight, Braces, Copy, Eraser, Fingerprint, KeyRound, Layers, Minimize2, Music, PenLine, PenTool, Pencil, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
 import type { ToolDef } from "./types";
 
 /**
@@ -265,6 +265,31 @@ export const TOOLS: ToolDef[] = [
       ],
     },
     load: () => import("./app-cleaner"),
+  },
+  {
+    id: "audio-trimmer",
+    name: "Audio Trimmer",
+    tagline: "Trim, fade and polish audio — export WAV or MP3, all on your device.",
+    category: "Audio",
+    icon: Music,
+    keywords: ["audio trimmer", "cut mp3", "trim audio", "voice note editor", "fade audio", "normalize audio", "mp3 cutter"],
+    guide: {
+      steps: [
+        "Drop in a WAV/MP3/OGG/M4A file. It decodes locally — nothing uploads.",
+        "Drag on the waveform to select the part to keep (handles and numeric start/end stay in sync). The export duration and estimated size update live.",
+        "Polish: fade in/out (0–5 s), gain or Normalize to −1 dBFS, and tape-style speed (0.5×–2×, pitch follows the speed).",
+        "Preview the selection (loop toggle available) — preview honours gain, fades, and speed.",
+        "Export WAV (lossless, large) or MP3 at 128/192/320 kbps (small, lossy). Filenames keep your source name plus a -trimmed suffix.",
+      ],
+      tips: [
+        "Normalize is the safe loudness fix for quiet voice notes; the gain slider + clip warning is for deliberate boosts.",
+        "Speed here is tape-style: 1.5× sounds faster *and* higher. There is no pitch-preserving stretch in v1 (stated, not hidden).",
+        "Files over 200 MB are refused to protect memory — trim/split huge recordings elsewhere first.",
+        "MP3 export resamples anything above 48 kHz down for encoder compatibility; WAV keeps your exact sample rate.",
+        "Video files aren't decoded here yet (Sprint 11) — extract the audio track first if your clip lives in a video.",
+      ],
+    },
+    load: () => import("./audio-trimmer"),
   },
   {
     id: "qr-generator",

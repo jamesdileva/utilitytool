@@ -128,6 +128,15 @@ Test on **sacrificial copies/folders first** (e.g. a `test-sacrifice` folder wit
 - [ ] **Registry leftovers:** after the throwaway uninstall, HKCU key export `.reg` is created before any HKCU deletion; HKLM entries show read-only; deleting the HKCU key then re-importing the `.reg` restores it
 - [ ] **Restore point:** with the offer enabled, observe whether this account can create one (admin?) — record success/failure text; deletion to Recycle Bin remains the safety net either way
 
+## Sprint 10 Audio Trimmer (pending — manual pass after implementation)
+
+- [ ] **Voice memo trim:** record/speak a 20 s clip → select the middle 8 s on the waveform → export WAV → plays at 8 s (±0.1 s), no clicks at the cut points (fade-in/out 0.5 s)
+- [ ] **Normalize:** quiet recording, Normalize on → peak near −1 dBFS, no crunchy clipping; gain +12 dB into a loud section warns/clips audibly as the meter suggests
+- [ ] **Speed:** 1.5× export sounds faster *and* higher (tape-style, as labelled); 0.75× slower/deeper; durations scale exactly
+- [ ] **MP3:** 192 kbps export plays everywhere (phone, car, browser), file ~1.4 MB/min stereo; WAV export noticeably larger but bit-identical source quality
+- [ ] **Formats in:** MP3/OGG/M4A voice notes decode and trim; a >200 MB file (if handy) shows the size warning instead of hanging
+- [ ] **Preview:** play-selection honours the handles; loop toggle repeats cleanly; stopping mid-play is instant
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.
