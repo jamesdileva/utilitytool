@@ -121,8 +121,8 @@ async function main() {
   try {
     await check("landing: 10 tool cards + search filters", async () => {
       await page.goto(BASE, { waitUntil: "networkidle" });
-      assert((await page.locator("article").count()) === 12, "expected 12 tool cards");
-      assert((await page.locator('a[href^="#/tool/"]').count()) === 12, "expected 12 tool card links");
+      assert((await page.locator("article").count()) === 13, "expected 13 tool cards");
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 13, "expected 13 tool card links");
       await shot("landing");
       await page.getByPlaceholder(/Search tools/).fill("join pdf");
       await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
@@ -157,6 +157,43 @@ async function main() {
       await page.getByPlaceholder("1-3, 5").fill("9");
       await page.getByRole("button", { name: /Split PDF/ }).click();
       await page.getByText(/past the end/).waitFor();
+    });
+
+    await check("pdf-annotate: renders page, text+signature, undo, flatten export", async () => {
+      await tool("pdf-annotate", "Annotate & Sign PDFs");
+      await upload(pdfA);
+      await page.getByText(/Opened/).waitFor();
+      await page.waitForTimeout(800); // pdf.js first render
+      const area = page.locator('div[aria-label^="PDF page"]').first();
+      const box = await area.boundingBox();
+      assert(box && box.width > 100, "annotated page canvas not laid out");
+      await page.getByRole("button", { name: /^Text$/ }).click();
+      await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.3);
+      await page.getByLabel("Annotation text").fill("Smoke test annotation");
+      await page.getByText("Smoke test annotation").waitFor();
+      await page.getByRole("button", { name: "Signature" }).click();
+      await page.getByRole("button", { name: /Draw signature/ }).click();
+      const padBox = await page.locator('canvas[aria-label="Signature drawing pad"]').boundingBox();
+      assert(padBox && padBox.width > 100, "signature pad not laid out");
+      await page.mouse.move(padBox.x + padBox.width * 0.2, padBox.y + padBox.height * 0.6);
+      await page.mouse.down();
+      await page.mouse.move(padBox.x + padBox.width * 0.6, padBox.y + padBox.height * 0.3, { steps: 6 });
+      await page.mouse.up();
+      await page.getByRole("button", { name: /Use this signature/ }).click();
+      await page.getByText(/Signature ready/).waitFor();
+      await page.mouse.click(box.x + box.width * 0.65, box.y + box.height * 0.65);
+      await page.getByText(/2 annotations on this page/).waitFor();
+      await shot("pdf-annotate");
+      await page.getByRole("button", { name: "Undo annotation" }).click();
+      await page.getByText(/1 annotation on this page/).waitFor();
+      const [dl] = await Promise.all([
+        page.waitForEvent("download", { timeout: 30000 }),
+        page.getByRole("button", { name: /Save annotated PDF/ }).click(),
+      ]);
+      const outBytes = readFileSync(await dl.path());
+      assert(outBytes.subarray(0, 5).toString() === "%PDF-", "annotated export missing %PDF- header");
+      const outDoc = await PDFDocument.load(outBytes);
+      assert(outDoc.getPageCount() === 2, `expected 2 pages preserved, got ${outDoc.getPageCount()}`);
     });
 
     await check("images-to-pdf: creates PDF from PNG and downloads", async () => {

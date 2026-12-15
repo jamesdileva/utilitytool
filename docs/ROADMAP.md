@@ -175,7 +175,7 @@ library, lazy chunk, fully offline generation).
   `npm run tauri build` ✅ sizes recorded (note the lazy `docx` chunk size honestly). Sample doc with
   every syntax feature: `test-docs/document-sample.md`.
 
-### Sprint 8 — PDF Annotate & Sign ("Acrobat, minus Acrobat") 🚧 PLANNED — core tier
+### Sprint 8 — PDF Annotate & Sign ("Acrobat, minus Acrobat") ✅ implemented (core tier; human gate deferred to end-of-project)
 **Owner decisions:** scope = **core annotations** (form filling deferred, continuous-scroll deferred);
 signature = **draw pad + upload**. All signatures are convenience images flattened into the PDF —
 the guide states plainly they are *not* certified legal e-signatures.
