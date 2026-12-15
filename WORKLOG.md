@@ -2,6 +2,12 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 10: Audio Trimmer (planned — split from video)
+
+**Owner decisions:** split approved — **Sprint 10 = Audio Trimmer, Sprint 11 = Video Trimmer** (spike-first). Audio exports **WAV + MP3** (lamejs, lazy); features = waveform trim, fades, gain/normalize, tape-style speed 0.5–2×, selection preview. Deferred: pitch-preserving stretch, reverse, EQ/effects, multitrack, recording. Sprint 11 sketch records the ffmpeg wasm-vs-sidecar spike criteria (codec-copy vs re-encode honesty, extract-audio bridge). Full scope in `docs/ROADMAP.md` Sprint 10.
+
+_Status: PLAN ONLY — awaiting owner go-ahead before implementation begins._
+
 ## 2026-12-15 — Sprint 9: File Tools — duplicates, batch rename, app leftover scanner (planned, full tier)
 
 **Owner decisions:** full scope — registry-driven installed-apps list + parsed uninstall execution (backend re-reads entry, no shell, command shown pre-confirm), orphaned-folder hunter (AppData/ProgramData), post-uninstall leftover scan (files + registry keys; HKCU deletable only after `reg export` backup, HKLM read-only), project-junk report for `C:\Users\j\Projects` (**generated dirs only — whole projects/`.git` never candidates; owner emphasised nothing important may be deleted**). Deletion = Recycle Bin via SHFileOperation, review-first with nothing pre-ticked, backend hard-denies system roots, best-effort restore point (admin may skip). Batch Rename with collision-detecting preview + rollback. Rust backend (`winreg`/`sha2`/`windows` crates), `cargo test` in gate; browser shows desktop-only notice. **Sprint 10 sketched:** separate Audio Trim and Video Trim tools (ffmpeg decision gets its own checkpoint). Full scope in `docs/ROADMAP.md` Sprint 9.
