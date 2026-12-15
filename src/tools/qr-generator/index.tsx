@@ -80,7 +80,7 @@ export default function QrGenerator() {
         </div>
 
         {kind === "text" ? (
-          <Field label="Content" hint="A web link, plain text, an email address, a phone number…">
+          <Field label="Content" hint={`A link, text, email, or phone number — ${text.length} characters. Shorter scans more reliably.`}>
             <TextInput value={text} onChange={(e) => setText(e.target.value)} placeholder="https://your-link.com" />
           </Field>
         ) : (

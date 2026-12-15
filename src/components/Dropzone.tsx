@@ -49,7 +49,7 @@ export function Dropzone({ accept, multiple = true, onFiles, label, hint }: Drop
       <UploadCloud className="h-8 w-8 text-teal-700" aria-hidden />
       <p className="text-sm font-medium text-slate-800">{label}</p>
       {hint ? <p className="text-xs text-slate-500">{hint}</p> : null}
-      <p className="text-xs text-slate-400">…or click to browse. Files stay on this device.</p>
+      <p className="text-xs text-slate-500">…or click to browse. Files stay on this device.</p>
       <input
         ref={inputRef}
         type="file"

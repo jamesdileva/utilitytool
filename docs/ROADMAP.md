@@ -58,7 +58,7 @@ Compress Images, Convert & Resize (Canvas), QR Generator (`qrcode` lib, lazy). *
 ### Sprint 3 — Text / Dev / Security + workflows
 JSON Formatter, Hash/Checksum, Text Toolkit, Password Generator. Workflow presets on PDF Merge (job/study/rental packs) as guided tutorials. *Exit criteria:* standalone tools usable without touching files; presets documented.
 
-### Sprint 4 — Polish & persistence 🚧 (in progress, branch `sprint-4-polish`)
+### Sprint 4 — Polish & persistence ✅ (implemented on `sprint-4-polish`; human gate deferred to end-of-project hardening per owner — see WORKLOG / `future-testing.md`)
 **Goal:** make the shipped v1 feel finished — keyboard already landed in v0.1 (Ctrl+K/Esc), now persistence + polish.
 - **In:**
   - **IndexedDB drafts (opt-in, OFF by default):** per-tool toggle "Save a draft on this device" for PDF Merge, Images→PDF, Image Compress, Image Convert, Text Toolkit, JSON Formatter. Debounced save in `src/lib/drafts.ts`; on return, a banner offers Restore/Discard (never auto-restores). Drafts stay on-device; turning the toggle off clears the draft.

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PDFDocument } from "pdf-lib";
 import { FilePlus2 } from "lucide-react";
 import { Dropzone } from "../../components/Dropzone";
 import { FileList, moveItem, type FileRow } from "../../components/FileList";
 import { ErrorBox, Field, PrimaryButton, SectionTitle, Select, SuccessBox } from "../../components/ui";
+import { DraftBanner, DraftToggle, useToolDraft } from "../../components/DraftControls";
+import { draftFilesToFiles } from "../../lib/drafts";
 import { saveBlob } from "../../lib/download";
 import { blobFromBytes, errorMessage, extOf, id, stamp } from "../../lib/files";
 import { imageToPngBlob, isSupportedImage } from "../../lib/image";
@@ -19,6 +21,11 @@ export default function ImagesToPdf() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const draft = useToolDraft("images-to-pdf");
+  useEffect(() => {
+    draft.saveFiles(files);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [files, draft.saveFiles]);
 
   const addFiles = (picked: File[]) => {
     setError(null);
@@ -81,6 +88,15 @@ export default function ImagesToPdf() {
         label="Drop images to turn into a PDF"
         hint="JPG, PNG, WebP and more. Order matters — that's the page order."
       />
+
+      <DraftBanner
+        draft={draft}
+        onRestore={(rec) => {
+          if (rec.files) setFiles(draftFilesToFiles(rec.files).map((file) => ({ id: id(), file })));
+          draft.dismiss();
+        }}
+      />
+      <DraftToggle draft={draft} />
 
       <div>
         <SectionTitle>Images in page order</SectionTitle>

@@ -39,6 +39,11 @@ export function ImageResults({
 
   return (
     <div className="space-y-3">
+      {results.length > 1 ? (
+        <p className="text-xs text-slate-500">
+          Downloading all saves files one after another — in the desktop app you'll get a save dialog per file.
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-slate-700">
           Results ({results.length})

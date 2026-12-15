@@ -19,17 +19,21 @@ interface ToolCardProps {
   tool: ToolDef;
   favorite: boolean;
   onToggleFavorite: (id: string) => void;
-  onOpen: (id: string) => void;
 }
 
-export function ToolCard({ tool, favorite, onToggleFavorite, onOpen }: ToolCardProps) {
+export function ToolCard({ tool, favorite, onToggleFavorite }: ToolCardProps) {
   const Icon = tool.icon;
   const style = categoryStyle(tool.category);
   return (
-    <article
-      className="group relative flex cursor-pointer flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-600/50 hover:shadow-md focus-within:ring-2 focus-within:ring-teal-600"
-      onClick={() => onOpen(tool.id)}
-    >
+    <article className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-600/50 hover:shadow-md motion-safe:hover:-translate-y-0.5">
+      {/* Stretched link: whole card opens the tool, favourite button stays a sibling above it. */}
+      <a
+        href={`#/tool/${tool.id}`}
+        aria-label={`Open ${tool.name}: ${tool.tagline}`}
+        className="absolute inset-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+      >
+        <span className="sr-only">Open {tool.name}</span>
+      </a>
       <div className="mb-3 flex items-start justify-between">
         <span className={cn("inline-flex h-11 w-11 items-center justify-center rounded-xl", style.iconBox)}>
           <Icon className="h-6 w-6" aria-hidden />
@@ -43,7 +47,7 @@ export function ToolCard({ tool, favorite, onToggleFavorite, onOpen }: ToolCardP
             onToggleFavorite(tool.id);
           }}
           className={cn(
-            "inline-flex h-8 w-8 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
+            "relative z-10 inline-flex h-8 w-8 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
             favorite ? "text-amber-500" : "text-slate-300 hover:text-amber-500",
           )}
         >
@@ -56,9 +60,6 @@ export function ToolCard({ tool, favorite, onToggleFavorite, onOpen }: ToolCardP
         <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", style.chip)}>{tool.category}</span>
         <span className="text-sm font-medium text-teal-700 group-hover:underline">Open →</span>
       </div>
-      <button type="button" className="sr-only" onClick={() => onOpen(tool.id)} aria-label={`Open ${tool.name}`}>
-        Open {tool.name}
-      </button>
     </article>
   );
 }
