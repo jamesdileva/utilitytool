@@ -1,0 +1,268 @@
+/**
+ * Automated smoke test for Utility Hub (web build).
+ *
+ * Runs the production build (`vite preview`) in system Edge via playwright-core
+ * (no bundled browser download) and exercises every tool end-to-end:
+ * landing/search, PDF merge/split, images->PDF, compress/convert downloads,
+ * QR preview+download, JSON format/validate, text transforms (incl. dedupe),
+ * password generation, and a known-answer SHA-256 check.
+ *
+ * Usage: npm run build && node scripts/smoke-test.mjs   (or: npm run test:smoke)
+ * Screenshots land in test-results/ (git-ignored). Exit code 1 on any failure.
+ */
+import { chromium } from "playwright-core";
+import { PDFDocument } from "pdf-lib";
+import { spawn, execFile } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = path.join(ROOT, "test-results");
+const FIX = path.join(OUT, "fixtures");
+const PORT = 4173;
+const BASE = `http://localhost:${PORT}`;
+
+// 1x1 transparent PNG
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+  "base64",
+);
+
+const EDGE_CANDIDATES = [
+  process.env.EDGE_PATH,
+  "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+].filter(Boolean);
+
+function findEdge() {
+  const hit = EDGE_CANDIDATES.find((p) => existsSync(p));
+  if (!hit) throw new Error("System Edge not found. Set EDGE_PATH to msedge.exe.");
+  return hit;
+}
+
+async function makePdf(pages) {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pages; i += 1) doc.addPage([320, 200]);
+  return Buffer.from(await doc.save());
+}
+
+async function waitForServer(url, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return;
+    } catch { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`Preview server did not start at ${url}`);
+}
+
+const ONLY = process.argv[2] ?? "";
+const results = [];
+async function check(name, fn) {
+  if (ONLY && !name.toLowerCase().includes(ONLY.toLowerCase())) return;
+  try {
+    await fn();
+    results.push({ name, ok: true });
+    console.log(`  PASS  ${name}`);
+  } catch (err) {
+    const detail = String(err?.message ?? err).replace(/\s+/g, " ").slice(0, 600);
+    results.push({ name, ok: false, error: detail });
+    console.log(`  FAIL  ${name}\n        ${detail}`);
+  }
+}
+
+function assert(cond, message) {
+  if (!cond) throw new Error(message);
+}
+
+async function main() {
+  mkdirSync(FIX, { recursive: true });
+  const pdfA = path.join(FIX, "a.pdf");
+  const pdfB = path.join(FIX, "b.pdf");
+  const pdfSplit = path.join(FIX, "split.pdf");
+  const png = path.join(FIX, "px.png");
+  writeFileSync(pdfA, await makePdf(2));
+  writeFileSync(pdfB, await makePdf(1));
+  writeFileSync(pdfSplit, await makePdf(3));
+  writeFileSync(png, PNG_1PX);
+
+  // Launch Vite's bin directly with Node: cross-platform, no shell (avoids DEP0190 noise).
+  const preview = spawn(
+    process.execPath,
+    [path.join(ROOT, "node_modules", "vite", "bin", "vite.js"), "preview", "--port", String(PORT), "--strictPort"],
+    { cwd: ROOT, stdio: "ignore" },
+  );
+  await waitForServer(BASE);
+
+  const browser = await chromium.launch({ executablePath: findEdge(), headless: true });
+  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15000);
+
+  const shot = async (id) => page.screenshot({ path: path.join(OUT, `smoke-${id}.png`) });
+  const tool = async (id, heading) => {
+    await page.goto(`${BASE}/#/tool/${id}`, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: heading }).waitFor();
+    // The heading is static shell chrome; wait out the Suspense fallback so the
+    // lazy tool chunk is actually mounted before interacting.
+    await page.waitForFunction(() => !document.body.innerText.includes("Loading "), null, { timeout: 15000 }).catch(() => {});
+  };
+  const upload = async (files) => {
+    await page.locator('input[type="file"]').first().setInputFiles(files);
+  };
+  const clickDownload = async (locator) => {
+    const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), locator.click()]);
+    return dl.suggestedFilename();
+  };
+
+  try {
+    await check("landing: 10 tool cards + search filters", async () => {
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      assert((await page.locator("article").count()) === 10, "expected 10 tool cards");
+      await shot("landing");
+      await page.getByPlaceholder(/Search tools/).fill("join pdf");
+      await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
+      assert(
+        (await page.locator("article").first().innerText()).includes("Merge & Reorder PDFs"),
+        "search 'join pdf' should isolate Merge",
+      );
+      await page.getByPlaceholder(/Search tools/).fill("");
+    });
+
+    await check("pdf-merge: merges 2 PDFs and downloads", async () => {
+      await tool("pdf-merge", "Merge & Reorder PDFs");
+      await upload([pdfA, pdfB]);
+      await page.getByText("a.pdf").waitFor();
+      await page.getByText("b.pdf").waitFor();
+      await shot("pdf-merge");
+      const name = await clickDownload(page.getByRole("button", { name: /Merge PDFs/ }));
+      assert(name.endsWith(".pdf"), `expected pdf download, got ${name}`);
+      await page.getByText(/Merged 2 PDFs/).waitFor();
+    });
+
+    await check("pdf-split: extracts range, rejects out-of-range page", async () => {
+      await tool("pdf-split", "Split & Extract PDFs");
+      await upload(pdfSplit);
+      await page.getByText("3 pages").waitFor();
+      await page.getByPlaceholder("1-3, 5").fill("1-2");
+      const name = await clickDownload(page.getByRole("button", { name: /Split PDF/ }));
+      assert(name.endsWith(".pdf"), `expected pdf download, got ${name}`);
+      await page.getByText(/created 1 file/).waitFor();
+      await shot("pdf-split");
+      await page.getByPlaceholder("1-3, 5").fill("9");
+      await page.getByRole("button", { name: /Split PDF/ }).click();
+      await page.getByText(/past the end/).waitFor();
+    });
+
+    await check("images-to-pdf: creates PDF from PNG and downloads", async () => {
+      await tool("images-to-pdf", "Images → PDF");
+      await upload(png);
+      await page.getByText("px.png").waitFor();
+      await shot("images-to-pdf");
+      const name = await clickDownload(page.getByRole("button", { name: /Create PDF/ }));
+      assert(name.endsWith(".pdf"), `expected pdf download, got ${name}`);
+    });
+
+    await check("image-compress: processes and downloads a smaller-format file", async () => {
+      await tool("image-compress", "Compress Images");
+      await upload(png);
+      await page.getByText("px.png").waitFor();
+      await page.getByRole("button", { name: /Compress all/ }).click();
+      await page.getByText(/Results \(1\)/).waitFor();
+      await shot("image-compress");
+      const name = await clickDownload(page.getByRole("button", { name: "Save" }).first());
+      assert(name.endsWith(".png"), `expected png download, got ${name}`);
+    });
+
+    await check("image-convert: converts PNG to JPG and downloads", async () => {
+      await tool("image-convert", "Convert & Resize Images");
+      await upload(png);
+      await page.getByText("px.png").waitFor();
+      await page.locator("select").first().selectOption({ label: "JPG (.jpg)" });
+      await page.getByRole("button", { name: /Convert images/ }).click();
+      await page.getByText(/Results \(1\)/).waitFor();
+      await shot("image-convert");
+      const name = await clickDownload(page.getByRole("button", { name: "Save" }).first());
+      assert(name.endsWith(".jpg"), `expected jpg download, got ${name}`);
+    });
+
+    await check("qr-generator: live preview + PNG download", async () => {
+      await tool("qr-generator", "QR Code Generator");
+      await page.getByPlaceholder("https://your-link.com").fill("https://example.com/smoke");
+      await page.locator('img[alt="QR code preview"]').waitFor();
+      await shot("qr-generator");
+      const name = await clickDownload(page.getByRole("button", { name: /Download PNG/ }));
+      assert(name.endsWith(".png"), `expected png download, got ${name}`);
+    });
+
+    await check("json-formatter: validates, flags errors, formats", async () => {
+      await tool("json-formatter", "JSON Formatter");
+      const ta = page.locator("textarea").first();
+      await ta.fill('{"a": 1,}');
+      await page.getByText(/Invalid JSON/).first().waitFor();
+      await ta.fill('{"a":1,"b":[1,2,3]}');
+      await page.getByText(/Valid JSON/).first().waitFor();
+      await page.getByRole("button", { name: /^Format$/ }).click();
+      const v = await ta.inputValue();
+      assert(v.includes('\n  "a": 1'), `format did not pretty-print:\n${v}`);
+      await shot("json-formatter");
+      const name = await clickDownload(page.getByRole("button", { name: /Download \.json/ }));
+      assert(name.endsWith(".json"), `expected json download, got ${name}`);
+    });
+
+    await check("text-toolkit: stats, uppercase, dedupe lines", async () => {
+      await tool("text-toolkit", "Text Toolkit");
+      const ta = page.locator("textarea").first();
+      await ta.fill("hello world\nhello world\nbye");
+      await page.getByRole("button", { name: "UPPERCASE" }).click();
+      assert((await ta.inputValue()).includes("HELLO WORLD"), "uppercase transform failed");
+      await page.getByRole("button", { name: /Remove duplicate lines/ }).click();
+      const v = await ta.inputValue();
+      assert(v.split("\n").filter((l) => l === "HELLO WORLD").length === 1, `dedupe failed:\n${v}`);
+      await shot("text-toolkit");
+    });
+
+    await check("password-generator: generates strong secret + entropy", async () => {
+      await tool("password-generator", "Password Generator");
+      const code = page.locator("code").first();
+      await code.waitFor();
+      const first = (await code.innerText()).trim();
+      assert(first.length >= 8, `password too short: ${first.length}`);
+      await page.getByRole("button", { name: /Generate/ }).click();
+      const second = (await code.innerText()).trim();
+      assert(second.length >= 8 && second !== first, "regeneration did not produce a new password");
+      await page.getByText(/bits of entropy/).waitFor();
+      await shot("password-generator");
+    });
+
+    await check("hash-generator: SHA-256('abc') known-answer", async () => {
+      await tool("hash-generator", "Hash / Checksum");
+      await page.locator("textarea").first().fill("abc");
+      await page.getByRole("button", { name: /Hash with SHA-256/ }).click();
+      await page.getByText("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad").waitFor();
+      await shot("hash-generator");
+    });
+  } finally {
+    await browser.close().catch(() => {});
+    if (preview.pid) {
+      await new Promise((resolve) => {
+        execFile("taskkill", ["/pid", String(preview.pid), "/T", "/F"], () => resolve());
+      });
+    }
+  }
+
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\nSmoke: ${results.length - failed.length}/${results.length} passed. Screenshots: ${OUT}`);
+  if (failed.length > 0) {
+    console.log(`Failures: ${failed.map((f) => f.name).join("; ")}`);
+    process.exit(1);
+  }
+}
+
+main().catch((err) => {
+  console.error(`Smoke test crashed: ${err?.stack ?? err}`);
+  process.exit(1);
+});
