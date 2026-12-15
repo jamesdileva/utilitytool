@@ -2,6 +2,13 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 6: Image Editor Lite (planned, fuller tier)
+
+**Owner direction:** ship the valuable Photoshop edits, not rotate/crop (every phone already does those).
+Chosen scope: **fuller tier** — Tier A correction (exposure/levels/curves/histogram/sharpen/clarity/vibrance/temperature), Tier B one-click presets, Tier C retouch brushes (clone stamp, spot fix, dodge/burn, red-eye, whiten, skin smooth), Tier D pro transform (**perspective straighten first**, then liquify push/pinch), Tier E text/photo/shape overlays. AI background removal explicitly deferred to a later research spike (model bundling size/quality risk) — not promised in Sprint 6. Full scope, architecture, working-size cap (2560px, disclosed in UI), and exit criteria in `docs/ROADMAP.md` Sprint 6.
+
+_Status: PLAN ONLY — awaiting owner go-ahead before implementation begins._
+
 ## 2026-12-15 — Sprint 4: Polish & persistence (in progress)
 
 **Plan/scope:** see `docs/ROADMAP.md` Sprint 4 (expanded). In: opt-in IndexedDB drafts (OFF by default, Restore/Discard banner, never auto-restore) for the 6 file/text tools; a11y (link cards, heading focus, labels); empty-state disabling + multi-download warnings; smoke extended (keyboard, drafts round-trip). Out: new tools, sync, signing, clean-machine test.

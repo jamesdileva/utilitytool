@@ -65,6 +65,20 @@ Automated equivalents pass in the browser build (`npm run test:smoke`, 14/14 —
 - [ ] **File draft:** PDF Merge with the toggle on, close + reopen → Restore brings the same filenames back
 - [ ] **Keyboard in exe:** `Ctrl+K` focuses search, `Esc` exits a tool, Tab reaches tool cards with a visible focus ring
 
+## Sprint 6 Image Editor Lite (pending — manual pass after implementation)
+
+- [ ] **Exposure rescue:** badly underexposed photo → exposure/highlights/clarity sliders → exported JPG looks usable, histogram visibly shifts right
+- [ ] **Levels/curves:** flat grey scan → levels black/white points + an S-curve → contrast restored without clipping skin tones to mush
+- [ ] **Presets:** Vivid Pop / Matte Fade / Mono (channel mix) each visibly change the photo; Reset returns to the unedited look
+- [ ] **Clone stamp:** paint a small distracting object (bin, sign edge) away — source marker follows the stroke offset
+- [ ] **Spot fix + skin smooth:** blemish dabbed away; skin softened without turning waxy at low opacity
+- [ ] **Red-eye:** flash portrait with red eyes → red-eye brush over each eye → red gone, pupil stays dark
+- [ ] **Dodge/burn:** burn a distracting bright background corner, dodge a shadowed face — gradual, no hard brush circles
+- [ ] **Perspective:** photo of a document/sign taken at an angle → drag corners → text rectangle-straight, Apply, export
+- [ ] **Liquify:** subtle pinch on a portrait (small strength) — push/pull works; crank it and confirm the "cartoonish" warning in the guide matches reality
+- [ ] **Overlays:** text caption moved/resized, second photo overlaid at 50% opacity with Multiply blend, arrow drawn — all present in the export, gone after Delete
+- [ ] **Undo/redo:** stack survives brushes + warp + presets; working-size disclosure matches the original photo dimensions
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.
