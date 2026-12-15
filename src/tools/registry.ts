@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Fingerprint, KeyRound, Layers, Minimize2, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
+import { ArrowLeftRight, Braces, Fingerprint, KeyRound, Layers, Minimize2, PenLine, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
 import type { ToolDef } from "./types";
 
 /**
@@ -144,6 +144,31 @@ export const TOOLS: ToolDef[] = [
       ],
     },
     load: () => import("./image-editor"),
+  },
+  {
+    id: "document-writer",
+    name: "Document Writer",
+    tagline: "Write in markdown, export clean PDF/DOCX/HTML — Word's daily 90%, no subscription.",
+    category: "Text",
+    icon: PenLine,
+    keywords: ["word processor", "document", "docx", "write letter", "resume builder", "markdown editor", "word alternative", "invoice letter"],
+    guide: {
+      steps: [
+        "Pick a template (Letter, Résumé, Meeting Notes, Report) or start Blank — then replace the [bracketed] placeholders. Templates ask before replacing text you've written.",
+        "Write in markdown on the left; the page on the right updates live. You only need: # headings, **bold**, *italic*, - lists, > quotes, --- rules, `code`, and [links](https://…). The cheatsheet under the editor has them all.",
+        "Check the preview carries your meaning (it's a flow preview — Word paginates slightly differently, that's normal). Switch A4/Letter and Serif/Sans/Mono to taste.",
+        "Export: PDF for sending/printing, DOCX for Word/LibreOffice editing, HTML for the web, or Save .md to keep editing later. Filenames come from your title.",
+        "Optional: turn on Save a draft (under the toolbar) so a long document survives closing the app — restore is offered, never forced.",
+      ],
+      tips: [
+        "One markdown source drives all three exports, so the PDF, DOCX, and HTML versions can't drift apart.",
+        "Tables preview beautifully and export as real tables to DOCX/HTML; in PDF v1 they render as text rows — put critical numbers in lists if PDF is the main channel.",
+        "Long URLs and words wrap instead of overflowing — but a link with no spaces still needs breaking by the reader software, that's normal.",
+        "Letters land on one A4/Letter page when you keep them tight — the PDF export paginates longer documents automatically.",
+        "Everything is escaped by design: pasting text with <angle brackets> shows them literally, it can't inject formatting or scripts into your export.",
+      ],
+    },
+    load: () => import("./document-writer"),
   },
   {
     id: "qr-generator",

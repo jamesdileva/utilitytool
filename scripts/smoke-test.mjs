@@ -13,7 +13,7 @@
 import { chromium } from "playwright-core";
 import { PDFDocument } from "pdf-lib";
 import { spawn, execFile } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -121,8 +121,8 @@ async function main() {
   try {
     await check("landing: 10 tool cards + search filters", async () => {
       await page.goto(BASE, { waitUntil: "networkidle" });
-      assert((await page.locator("article").count()) === 11, "expected 11 tool cards");
-      assert((await page.locator('a[href^="#/tool/"]').count()) === 11, "expected 11 tool card links");
+      assert((await page.locator("article").count()) === 12, "expected 12 tool cards");
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 12, "expected 12 tool card links");
       await shot("landing");
       await page.getByPlaceholder(/Search tools/).fill("join pdf");
       await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
@@ -248,6 +248,45 @@ async function main() {
       const v = await ta.inputValue();
       assert(v.split("\n").filter((l) => l === "HELLO WORLD").length === 1, `dedupe failed:\n${v}`);
       await shot("text-toolkit");
+    });
+
+    await check("document-writer: sample preview + PDF/DOCX/HTML exports valid", async () => {
+      await tool("document-writer", "Document Writer");
+      const sample = readFileSync(path.join(ROOT, "test-docs/document-sample.md"), "utf8");
+      await page.locator("textarea").first().fill(sample);
+      await page.waitForTimeout(500);
+      await page.getByText(/Quarterly Report/).first().waitFor();
+      await shot("document-writer");
+      const downloadPath = async (locator) => {
+        const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), locator.click()]);
+        return dl.path();
+      };
+      const pdfPath = await downloadPath(page.getByRole("button", { name: /Export PDF/ }));
+      const pdfBytes = readFileSync(pdfPath);
+      assert(pdfBytes.subarray(0, 5).toString() === "%PDF-", "PDF export missing %PDF- header");
+      const pdf = await PDFDocument.load(pdfBytes);
+      assert(pdf.getPageCount() >= 1, "PDF export has no pages");
+      const docxPath = await downloadPath(page.getByRole("button", { name: /Export DOCX/ }));
+      const docxBytes = readFileSync(docxPath);
+      assert(docxBytes[0] === 0x50 && docxBytes[1] === 0x4b, "DOCX export missing PK zip header");
+      const htmlPath = await downloadPath(page.getByRole("button", { name: /Export HTML/ }));
+      const html = readFileSync(htmlPath, "utf8");
+      assert(html.toLowerCase().includes("<!doctype html") && html.includes("Quarterly"), "HTML export malformed");
+    });
+
+    await check("document-writer: draft round-trip preserves title+settings", async () => {
+      await tool("document-writer", "Document Writer");
+      await page.getByLabel(/Save a draft on this device/).check();
+      await page.getByLabel("Document title").fill("Draft Smoke Doc");
+      await page.locator("textarea").first().fill("# draft-doc-unique-789");
+      await page.waitForTimeout(1500);
+      await page.reload({ waitUntil: "networkidle" });
+      await page.getByText(/Saved draft found/).waitFor();
+      await page.getByRole("button", { name: /Restore draft/ }).click();
+      assert((await page.getByLabel("Document title").inputValue()) === "Draft Smoke Doc", "draft title not restored");
+      assert((await page.locator("textarea").first().inputValue()).includes("draft-doc-unique-789"), "draft content not restored");
+      await page.getByLabel(/Save a draft on this device/).uncheck();
+      await page.waitForTimeout(800);
     });
 
     await check("password-generator: generates strong secret + entropy", async () => {

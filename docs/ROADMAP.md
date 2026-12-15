@@ -138,7 +138,7 @@ added to `future-testing.md` (real photo: exposure rescue, clone-stamp object re
 photo, keystoned document straightened) — human pass deferred to end-of-project per owner, automated
 gate must pass before merge.
 
-### Sprint 7 — Document Writer ("Word, minus Word") 🚧 PLANNED — Markdown model + DOCX
+### Sprint 7 — Document Writer ("Word, minus Word") ✅ implemented (Markdown model + DOCX; human gate deferred to end-of-project)
 **Owner decisions:** editing model = **Markdown + live A4 preview** (same source drives every export;
 rich-text WYSIWYG rejected as export-fidelity/paste risk); **DOCX export included in v1** (`docx` npm
 library, lazy chunk, fully offline generation).
