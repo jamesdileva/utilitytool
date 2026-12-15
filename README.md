@@ -28,6 +28,7 @@ Open the app and you land on a dashboard of tools — each card says what the to
 | **Document Writer** (Sprint 7) | Markdown editor with live page preview, templates, export PDF/DOCX/HTML — Word's daily 90% |
 | **Password Generator** | Crypto-secure passwords/passphrases + strength meter |
 | **Audio Trimmer** (Sprint 10) | Waveform trim, fades, gain/normalize, speed — export WAV/MP3 |
+| **Video Trimmer** (Sprint 11) | Fast-copy or precise re-encode trims (bundled ffmpeg.wasm, offline) + audio extraction |
 | **Duplicate Finder** (Sprint 9, desktop) | Exact-duplicate scan across folders → Recycle Bin |
 | **Batch Rename** (Sprint 9, desktop) | Folder-wide rename with collision-proof preview |
 | **App Cleaner & Leftovers** (Sprint 9, desktop) | Uninstall apps from the registry list, hunt orphaned AppData/project-junk/registry leftovers |

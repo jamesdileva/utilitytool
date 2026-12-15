@@ -296,7 +296,7 @@ files deserve their own simple path); exports **WAV + MP3**; feature tier = trim
   `npm run tauri build` ✅ sizes recorded. Manual checks in `future-testing.md` (real voice memo,
   podcast snippet from a video's extracted audio later, clipping audibility).
 
-### Sprint 11 — Video Trimmer 🚧 PLANNED — spike done, WASM-bundled decision (owner approved)
+### Sprint 11 — Video Trimmer ✅ implemented (WASM-bundled; human gate deferred to end-of-project)
 **Spike results (measured 2026-12-15, this machine):** ffmpeg.wasm **copy trim 84 ms** and ultrafast
 re-encode **2.3 s** for a 4 s 720p segment in Edge (single-thread core, CDN-loaded in the spike);
 native ffmpeg copy 90 ms / ultrafast 0.25 s / medium 0.67 s (same segment). Sizes: `@ffmpeg/core`
