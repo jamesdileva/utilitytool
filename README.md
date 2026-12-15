@@ -24,6 +24,7 @@ Open the app and you land on a dashboard of tools — each card says what the to
 | **JSON Formatter** | Format, validate (with useful errors), minify |
 | **Hash / Checksum** | SHA-256 etc. of text or files; compare two hashes |
 | **Text Toolkit** | Word counts, case, dedupe/sort lines, find & replace |
+| **Document Writer** (Sprint 7) | Markdown editor with live page preview, templates, export PDF/DOCX/HTML — Word's daily 90% |
 | **Password Generator** | Crypto-secure passwords/passphrases + strength meter |
 
 Status: see `docs/ROADMAP.md` for sprint progress and what's deferred (and why).

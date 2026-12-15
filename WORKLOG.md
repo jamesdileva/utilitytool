@@ -2,6 +2,14 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 7: Document Writer (planned — Markdown + DOCX)
+
+**Owner decisions:** editing model = Markdown + live A4/Letter preview (WYSIWYG rejected: paste/export-fidelity risk); **DOCX export included in v1** (`docx` lib, lazy, offline). One block-AST drives preview/PDF/DOCX/HTML so exports can't drift. Templates: Blank, Letter, Résumé skeleton, Meeting Notes, Report/Essay (invoice deferred — needs table/total layout of its own). Drafts reuse Sprint 4 `useToolDraft` (opt-in, JSON payload). Out: WYSIWYG, tracked changes/comments, images, headers/footers, pixel-perfect Word pagination claims. Full scope + architecture + exit criteria in `docs/ROADMAP.md` Sprint 7; syntax fixture `test-docs/document-sample.md`.
+
+**Delivered:** `src/tools/document-writer/` — `markdown.ts` (own block-AST parser: headings/paragraphs/lists/quotes/rules/code/tables/links, inline bold/italic/code nesting, all output HTML-escaped — no raw injection), `pdfExport.ts` (pdf-lib layout: A4/Letter, serif/sans/mono standard-font sets, wrapping incl. char-split overlong URLs, hanging list indents, quote bars, shaded code blocks, pagination), `docxExport.ts` (`docx` lib: Heading styles, numbering-config lists, tables, shaded code, page-size/font sections), `templates.ts` (Blank/Letter/Résumé/Meeting/Report, replace-confirm banner), `slug.ts`, and the editor shell (title, live flow preview, page/font settings, .md load/save, opt-in IndexedDB draft via Sprint 4 machinery). Registered as tool #12 (`document-writer`, Text category) with guide noting the PDF-table limitation honestly.
+
+**Verification:** `npm run build` ✅ (docx chunk lazy 228 KB, pdfExport 5 KB) · `npm run test:smoke` **17/17** ✅ (new: sample-doc preview + PDF `%PDF-` header & page-count assert + DOCX `PK` header + HTML doctype/content; document draft round-trip incl. title) · independent export inspection ✅ (pypdf extracted all sample text incl. wrapped long URL and table rows; DOCX zip contains document.xml with real table + numbering.xml) · `npm run tauri build` ✅ NSIS 2.43 MiB / MSI 3.48 MiB, exe launch-verified. Human Word/LibreOffice open-check in `future-testing.md` (deferred to end-of-project per owner).
+
 ## 2026-12-15 — Sprint 6: Image Editor Lite (planned, fuller tier)
 
 **Owner direction:** ship the valuable Photoshop edits, not rotate/crop (every phone already does those).

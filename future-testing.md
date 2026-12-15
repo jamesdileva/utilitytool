@@ -79,6 +79,19 @@ Automated equivalents pass in the browser build (`npm run test:smoke`, 14/14 —
 - [ ] **Overlays:** text caption moved/resized, second photo overlaid at 50% opacity with Multiply blend, arrow drawn — all present in the export, gone after Delete
 - [ ] **Undo/redo:** stack survives brushes + warp + presets; working-size disclosure matches the original photo dimensions
 
+## Sprint 7 Document Writer (pending — manual pass after implementation)
+
+Use `test-docs/document-sample.md` (exercises every supported feature):
+
+- [ ] **Preview:** load the sample → headings, lists, quote, table, code block, and link all render; the long URL wraps inside the page instead of overflowing
+- [ ] **Templates:** Letter template exports ready to send (recipient/date/body/sign-off); Résumé skeleton headings in order
+- [ ] **PDF export:** opens in a PDF reader, multiple pages if long, no clipped lines, page breaks not mid-word; Letter page size respected
+- [ ] **DOCX export:** opens in Word/LibreOffice/Google Docs with heading styles, bold/italic, lists, table, and code block intact
+- [ ] **HTML export:** standalone file looks right in a browser with no network (inline CSS only)
+- [ ] **Switch Letter→A4 + font Serif→Sans:** preview and PDF both follow; DOCX follows page size/font
+- [ ] **Draft:** enable draft toggle, write, close/reopen exe → restore banner brings back title + text + settings
+- [ ] **Load/Save .md:** sample saved from the editor reopens with identical preview
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.
