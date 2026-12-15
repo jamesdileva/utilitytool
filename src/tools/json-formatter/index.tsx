@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Braces, CheckCircle2, Copy, Download, Eraser, FileJson, Shrink } from "lucide-react";
 import { ErrorBox, Field, GhostButton, PrimaryButton, Select, SuccessBox, TextArea } from "../../components/ui";
+import { DraftBanner, DraftToggle, useToolDraft } from "../../components/DraftControls";
 import { copyText, saveText } from "../../lib/download";
 import { stamp } from "../../lib/files";
 import { Dropzone } from "../../components/Dropzone";
@@ -57,6 +58,11 @@ export default function JsonFormatter() {
   const [indent, setIndent] = useState(2);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const draft = useToolDraft("json-formatter");
+  useEffect(() => {
+    draft.saveText(input);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [input, draft.saveText]);
 
   const live = useMemo(() => analyzeJson(input), [input]);
 
@@ -103,6 +109,15 @@ export default function JsonFormatter() {
     <div className="space-y-5">
       <Dropzone accept=".json,application/json" multiple={false} onFiles={loadFile} label="Load a .json file (optional)" hint="Or just paste below." />
 
+      <DraftBanner
+        draft={draft}
+        onRestore={(rec) => {
+          setInput(rec.text ?? "");
+          draft.dismiss();
+        }}
+      />
+      <DraftToggle draft={draft} />
+
       <Field
         label="Your JSON"
         hint={
@@ -142,10 +157,10 @@ export default function JsonFormatter() {
       <SuccessBox message={done} />
 
       <div className="flex flex-wrap items-end gap-2">
-        <PrimaryButton onClick={() => apply("format")}>
+        <PrimaryButton disabled={!input.trim()} onClick={() => apply("format")}>
           <Braces className="h-4 w-4" aria-hidden /> Format
         </PrimaryButton>
-        <GhostButton onClick={() => apply("minify")}>
+        <GhostButton disabled={!input.trim()} onClick={() => apply("minify")}>
           <Shrink className="h-4 w-4" aria-hidden /> Minify
         </GhostButton>
         <div className="w-28">

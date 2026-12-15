@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PDFDocument } from "pdf-lib";
 import { Merge } from "lucide-react";
 import { Dropzone } from "../../components/Dropzone";
 import { FileList, moveItem, type FileRow } from "../../components/FileList";
 import { ErrorBox, GhostButton, PrimaryButton, SectionTitle, SuccessBox } from "../../components/ui";
+import { DraftBanner, DraftToggle, useToolDraft } from "../../components/DraftControls";
+import { draftFilesToFiles } from "../../lib/drafts";
 import { saveBlob } from "../../lib/download";
 import { blobFromBytes, errorMessage, id, readArrayBuffer, stamp } from "../../lib/files";
 
@@ -28,6 +30,11 @@ export default function PdfMerge() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [preset, setPreset] = useState<string | null>(null);
+  const draft = useToolDraft("pdf-merge");
+  useEffect(() => {
+    draft.saveFiles(files);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [files, draft.saveFiles]);
 
   const addFiles = (picked: File[]) => {
     setError(null);
@@ -74,6 +81,15 @@ export default function PdfMerge() {
         label="Drop PDFs here to merge them"
         hint="Add at least two PDFs. The list order below is the merge order."
       />
+
+      <DraftBanner
+        draft={draft}
+        onRestore={(rec) => {
+          if (rec.files) setFiles(draftFilesToFiles(rec.files).map((file) => ({ id: id(), file })));
+          draft.dismiss();
+        }}
+      />
+      <DraftToggle draft={draft} />
 
       <div>
         <SectionTitle>Files in merge order</SectionTitle>

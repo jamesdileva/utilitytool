@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Copy, Download, Eraser } from "lucide-react";
 import { Field, GhostButton, PrimaryButton, TextArea, TextInput, SuccessBox } from "../../components/ui";
+import { DraftBanner, DraftToggle, useToolDraft } from "../../components/DraftControls";
 import { copyText, saveText } from "../../lib/download";
 import { stamp } from "../../lib/files";
 
@@ -39,6 +40,11 @@ export default function TextToolkit() {
   const [find, setFind] = useState("");
   const [replace, setReplace] = useState("");
   const [done, setDone] = useState<string | null>(null);
+  const draft = useToolDraft("text-toolkit");
+  useEffect(() => {
+    draft.saveText(text);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, draft.saveText]);
   const stats = useMemo(() => textStats(text), [text]);
 
   const apply = (label: string, fn: (s: string) => string) => {
@@ -70,6 +76,14 @@ export default function TextToolkit() {
 
   return (
     <div className="space-y-5">
+      <DraftBanner
+        draft={draft}
+        onRestore={(rec) => {
+          setText(rec.text ?? "");
+          draft.dismiss();
+        }}
+      />
+      <DraftToggle draft={draft} />
       <Field label="Your text">
         <TextArea
           value={text}
@@ -96,21 +110,21 @@ export default function TextToolkit() {
         <div>
           <h3 className="mb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase">Case</h3>
           <div className="flex flex-wrap gap-2">
-            <GhostButton onClick={() => apply("UPPERCASE", (s) => s.toUpperCase())}>UPPERCASE</GhostButton>
-            <GhostButton onClick={() => apply("lowercase", (s) => s.toLowerCase())}>lowercase</GhostButton>
-            <GhostButton onClick={() => apply("Title Case", titleCase)}>Title Case</GhostButton>
-            <GhostButton onClick={() => apply("Sentence case", sentenceCase)}>Sentence case</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("UPPERCASE", (s) => s.toUpperCase())}>UPPERCASE</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("lowercase", (s) => s.toLowerCase())}>lowercase</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Title Case", titleCase)}>Title Case</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Sentence case", sentenceCase)}>Sentence case</GhostButton>
           </div>
         </div>
         <div>
           <h3 className="mb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase">Lines</h3>
           <div className="flex flex-wrap gap-2">
-            <GhostButton onClick={() => apply("Trim", (s) => s.split("\n").map((l) => l.trim()).join("\n"))}>Trim each line</GhostButton>
-            <GhostButton onClick={() => apply("Duplicate lines removed", dedupeLines)}>Remove duplicate lines</GhostButton>
-            <GhostButton onClick={() => apply("Sorted A–Z", (s) => s.split("\n").sort((a, b) => a.localeCompare(b)).join("\n"))}>Sort A–Z</GhostButton>
-            <GhostButton onClick={() => apply("Sorted Z–A", (s) => s.split("\n").sort((a, b) => b.localeCompare(a)).join("\n"))}>Sort Z–A</GhostButton>
-            <GhostButton onClick={() => apply("Empty lines removed", (s) => s.split("\n").filter((l) => l.trim() !== "").join("\n"))}>Remove empty lines</GhostButton>
-            <GhostButton onClick={() => apply("Lines reversed", (s) => s.split("\n").reverse().join("\n"))}>Reverse lines</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Trim", (s) => s.split("\n").map((l) => l.trim()).join("\n"))}>Trim each line</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Duplicate lines removed", dedupeLines)}>Remove duplicate lines</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Sorted A–Z", (s) => s.split("\n").sort((a, b) => a.localeCompare(b)).join("\n"))}>Sort A–Z</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Sorted Z–A", (s) => s.split("\n").sort((a, b) => b.localeCompare(a)).join("\n"))}>Sort Z–A</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Empty lines removed", (s) => s.split("\n").filter((l) => l.trim() !== "").join("\n"))}>Remove empty lines</GhostButton>
+            <GhostButton disabled={!text.trim()} onClick={() => apply("Lines reversed", (s) => s.split("\n").reverse().join("\n"))}>Reverse lines</GhostButton>
           </div>
         </div>
         <div>

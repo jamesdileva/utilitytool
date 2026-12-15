@@ -56,6 +56,15 @@ Run in `src-tauri/target/release/utility-hub.exe` (or the NSIS installer), not t
 - [ ] **Keyboard:** `Ctrl+K` focuses search on the dashboard; `Esc` returns from a tool
 - [ ] **Error paths:** password-protected PDF shows the friendly message (not a crash); HEIC photo shows the "export as JPG" message
 
+## Sprint 4 additions (pending manual pass in the exe)
+
+Automated equivalents pass in the browser build (`npm run test:smoke`, 14/14 — incl. draft save→reload→restore and keyboard checks). Verify the desktop-specific storage behaviour:
+
+- [ ] **Drafts survive app restarts:** Text Toolkit → enable "Save a draft on this device" → type something → close the exe → reopen → banner offers restore → text comes back
+- [ ] **Draft toggle-off sticks:** turn the draft toggle off, close + reopen the exe → no banner (orphaned drafts clean themselves unseen)
+- [ ] **File draft:** PDF Merge with the toggle on, close + reopen → Restore brings the same filenames back
+- [ ] **Keyboard in exe:** `Ctrl+K` focuses search, `Esc` exits a tool, Tab reaches tool cards with a visible focus ring
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.

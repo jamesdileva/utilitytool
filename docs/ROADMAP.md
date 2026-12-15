@@ -58,8 +58,15 @@ Compress Images, Convert & Resize (Canvas), QR Generator (`qrcode` lib, lazy). *
 ### Sprint 3 — Text / Dev / Security + workflows
 JSON Formatter, Hash/Checksum, Text Toolkit, Password Generator. Workflow presets on PDF Merge (job/study/rental packs) as guided tutorials. *Exit criteria:* standalone tools usable without touching files; presets documented.
 
-### Sprint 4 — Polish & persistence
-Keyboard: `/` or Ctrl+K focuses search, Esc back to dashboard. Empty/error states everywhere. **IndexedDB drafts** (opt-in save/restore of sessions on-device). Accessibility pass (labels, focus, contrast). *Exit criteria:* airplane-mode test — full app usable offline in exe.
+### Sprint 4 — Polish & persistence ✅ (implemented on `sprint-4-polish`; human gate deferred to end-of-project hardening per owner — see WORKLOG / `future-testing.md`)
+**Goal:** make the shipped v1 feel finished — keyboard already landed in v0.1 (Ctrl+K/Esc), now persistence + polish.
+- **In:**
+  - **IndexedDB drafts (opt-in, OFF by default):** per-tool toggle "Save a draft on this device" for PDF Merge, Images→PDF, Image Compress, Image Convert, Text Toolkit, JSON Formatter. Debounced save in `src/lib/drafts.ts`; on return, a banner offers Restore/Discard (never auto-restores). Drafts stay on-device; turning the toggle off clears the draft.
+  - **A11y pass:** tool cards become real links (`<a href="#/tool/…">`), heading focus management on tool open, `motion-safe` hover, label audit.
+  - **Empty/error polish:** disable transform/format actions on empty input, pre-click multi-file warnings (split modes, batch downloads in the exe), QR length hint, password history clear.
+  - **Tests:** extend `scripts/smoke-test.mjs` — keyboard shortcuts, link cards, draft save→reload→restore round-trips (text + files).
+- **Out:** new tools (Sprint 6+ owns those), cloud sync, drafts ON by default, auto-restore, code signing (Sprint 5 remainder), clean-machine test.
+- **Exit criteria:** `npm run build` ✅ · `npm run test:smoke` ✅ (new count recorded) · `npm run tauri build` ✅ sizes recorded · airplane-mode: full app usable offline in the exe (no network calls exist to fail; verified by code audit + exe smoke). Human `future-testing.md` pass **deferred by owner to the end** — notes come back for a hardening pass; recorded as an explicit deferral in WORKLOG, not a silent skip.
 
 ### Sprint 5 — Windows packaging 🚀
 Tauri release build: NSIS installer + portable exe from `src-tauri/target/release/`. Clean-machine smoke test (no Node/Rust). README install/run instructions. Signing decision documented. *Exit criteria:* exe runs every tool on a machine that never saw the source.

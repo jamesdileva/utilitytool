@@ -122,6 +122,7 @@ async function main() {
     await check("landing: 10 tool cards + search filters", async () => {
       await page.goto(BASE, { waitUntil: "networkidle" });
       assert((await page.locator("article").count()) === 10, "expected 10 tool cards");
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 10, "expected 10 tool card links");
       await shot("landing");
       await page.getByPlaceholder(/Search tools/).fill("join pdf");
       await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
@@ -236,6 +237,50 @@ async function main() {
       assert(second.length >= 8 && second !== first, "regeneration did not produce a new password");
       await page.getByText(/bits of entropy/).waitFor();
       await shot("password-generator");
+    });
+
+    await check("keyboard: Ctrl+K focuses search, Esc exits tool, heading focus", async () => {
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      await page.keyboard.press("Control+K");
+      await page.waitForFunction(
+        () => document.activeElement === document.querySelector('input[aria-label="Search tools"]'),
+      );
+      await page.locator('a[href="#/tool/pdf-merge"]').click();
+      await page.getByRole("heading", { name: "Merge & Reorder PDFs" }).waitFor();
+      await page.waitForFunction(() => document.activeElement?.tagName === "H1");
+      await page.keyboard.press("Escape");
+      await page.getByPlaceholder(/Search tools/).waitFor();
+    });
+
+    await check("drafts: text draft saves, reloads, restores, clears", async () => {
+      await tool("text-toolkit", "Text Toolkit");
+      const ta = page.locator("textarea").first();
+      await page.getByLabel(/Save a draft on this device/).check();
+      await ta.fill("draft-smoke-unique-123");
+      await page.waitForTimeout(1500); // debounce (600ms) + IndexedDB write
+      await page.reload({ waitUntil: "networkidle" });
+      await page.getByText(/Saved draft found/).waitFor();
+      await shot("text-draft");
+      await page.getByRole("button", { name: /Restore draft/ }).click();
+      assert((await ta.inputValue()).includes("draft-smoke-unique-123"), "restored text mismatch");
+      await page.getByLabel(/Save a draft on this device/).uncheck();
+      await page.waitForTimeout(800); // let the delete transaction commit
+      await page.reload({ waitUntil: "networkidle" });
+      await page.waitForTimeout(800);
+      assert((await page.getByText(/Saved draft found/).count()) === 0, "draft banner should be gone after toggle-off clear");
+    });
+
+    await check("drafts: file draft (pdf-merge) saves and restores filenames", async () => {
+      await tool("pdf-merge", "Merge & Reorder PDFs");
+      await page.getByLabel(/Save a draft on this device/).check();
+      await upload(pdfA);
+      await page.getByText("a.pdf").waitFor();
+      await page.waitForTimeout(1500);
+      await page.reload({ waitUntil: "networkidle" });
+      await page.getByText(/Saved draft found/).waitFor();
+      await page.getByRole("button", { name: /Restore draft/ }).click();
+      await page.getByText("a.pdf").waitFor();
+      await page.getByLabel(/Save a draft on this device/).uncheck();
     });
 
     await check("hash-generator: SHA-256('abc') known-answer", async () => {

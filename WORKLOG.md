@@ -2,6 +2,21 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 4: Polish & persistence (in progress)
+
+**Plan/scope:** see `docs/ROADMAP.md` Sprint 4 (expanded). In: opt-in IndexedDB drafts (OFF by default, Restore/Discard banner, never auto-restore) for the 6 file/text tools; a11y (link cards, heading focus, labels); empty-state disabling + multi-download warnings; smoke extended (keyboard, drafts round-trip). Out: new tools, sync, signing, clean-machine test.
+
+**Gate note (owner decision):** the human `future-testing.md` pass is **deferred to the end** by explicit owner choice — features will be tried later and notes brought back for a further polish/hardening pass. Automated gate (build + smoke + tauri build) still applies to this sprint before commit/push.
+
+**Delivered:**
+- `src/lib/drafts.ts` (IndexedDB `utilityhub/drafts`, silent-degrade when unavailable) + `src/components/DraftControls.tsx` (`useToolDraft` hook, toggle, Restore/Discard banner). Wired into PDF Merge, Images→PDF, Image Compress, Image Convert, Text Toolkit, JSON Formatter. Drafts OFF by default; toggle-off deletes; banner never auto-restores.
+- A11y/polish: tool cards are real links (stretched-link pattern, favourite stays a sibling button), heading receives focus on tool open, `motion-safe` card hover, transform/format buttons disabled on empty input, split/batch multi-download warnings before clicking, QR character-count hint, password history clear, contrast bump in Dropzone, `theme-color` meta.
+- Smoke extended 11 → **14 checks**: link cards, Ctrl+K/Esc/heading-focus, text-draft round-trip, file-draft round-trip.
+
+**Verification:** `npm run build` ✅ · `npm run test:smoke` **14/14** ✅ (caught and fixed two draft races: a pending debounced save recreating a just-cleared draft, and an interrupted delete resurrecting one on next launch — fixed via timer cancel + orphan cleanup when the persisted toggle is off) · `npm run tauri build` ✅ NSIS 2.34 MiB / MSI 3.40 MiB (portable exe rebuilt; launch-verified). Offline: no network calls exist in the app (audit + CSP `default-src 'self'`), so airplane-mode holds by construction; exe-side draft persistence is in the pending manual list in `future-testing.md`.
+
+**Gate:** automated ✅ · human pass deferred per owner decision above (end-of-project notes → hardening pass).
+
 ## 2026-12-15 — Sprint 0 human smoke (partial) + later-sprint flagship backlog
 
 **Owner smoke pass (partial):** clicked through the exe — navigation/visuals look great. Features not yet tried by owner in the exe, so the Sprint 0 gate stays **partially open**: the manual feature checklist now lives in `future-testing.md` (root) and Sprint 1+ planning is not blocked, but the checklist items remain tracked there until done or waived.

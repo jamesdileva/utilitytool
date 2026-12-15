@@ -35,6 +35,7 @@ export default function App() {
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
   const [recents, setRecents] = useState<string[]>(loadRecents);
   const searchRef = useRef<HTMLInputElement>(null);
+  const toolHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const onHash = () => setRoute(parseRoute());
@@ -49,6 +50,7 @@ export default function App() {
     if (route.view === "tool" && tool) {
       setRecents(pushRecent(tool.id));
       window.scrollTo({ top: 0 });
+      toolHeadingRef.current?.focus({ preventScroll: true });
     }
   }, [route, tool]);
 
@@ -214,7 +216,7 @@ export default function App() {
           {filtered.length > 0 ? (
             <section aria-label="Tools" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((t) => (
-                <ToolCard key={t.id} tool={t} favorite={favorites.includes(t.id)} onToggleFavorite={toggleFavorite} onOpen={openTool} />
+                <ToolCard key={t.id} tool={t} favorite={favorites.includes(t.id)} onToggleFavorite={toggleFavorite} />
               ))}
             </section>
           ) : (
@@ -270,7 +272,7 @@ export default function App() {
                 })()}
               </span>
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900">{tool.name}</h1>
+                <h1 ref={toolHeadingRef} tabIndex={-1} className="text-2xl font-bold tracking-tight text-slate-900 focus:outline-none">{tool.name}</h1>
                 <p className="mt-0.5 text-sm text-slate-600">{tool.tagline}</p>
                 <span className={cn("mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold", categoryStyle(tool.category).chip)}>
                   {tool.category}

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { Dropzone } from "../../components/Dropzone";
 import { FileList, type FileRow } from "../../components/FileList";
 import { ImageResults, type ImageResult } from "../../components/ImageResults";
 import { ErrorBox, Field, PrimaryButton, SectionTitle, Select, SuccessBox, TextInput } from "../../components/ui";
+import { DraftBanner, DraftToggle, useToolDraft } from "../../components/DraftControls";
+import { draftFilesToFiles } from "../../lib/drafts";
 import { id } from "../../lib/files";
 import { convertImage, FORMAT_EXT, isSupportedImage, type ConvertFormat } from "../../lib/image";
 
@@ -15,6 +17,11 @@ export default function ImageConvert() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const draft = useToolDraft("image-convert");
+  useEffect(() => {
+    draft.saveFiles(files);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [files, draft.saveFiles]);
 
   const addFiles = (picked: File[]) => {
     setError(null);
@@ -60,6 +67,15 @@ export default function ImageConvert() {
   return (
     <div className="space-y-5">
       <Dropzone accept="image/*" onFiles={addFiles} label="Drop images to convert" hint="Input can be any mix; all become the chosen format." />
+
+      <DraftBanner
+        draft={draft}
+        onRestore={(rec) => {
+          if (rec.files) setFiles(draftFilesToFiles(rec.files).map((file) => ({ id: id(), file })));
+          draft.dismiss();
+        }}
+      />
+      <DraftToggle draft={draft} />
 
       {files.length > 0 ? (
         <div>

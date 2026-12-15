@@ -194,7 +194,10 @@ export default function PasswordGenerator() {
 
       {history.length > 0 ? (
         <div>
-          <h3 className="mb-1.5 text-xs font-semibold tracking-wide text-slate-600 uppercase">Copied this session (clears when you leave)</h3>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold tracking-wide text-slate-600 uppercase">Copied this session (clears when you leave)</h3>
+            <GhostButton type="button" onClick={() => setHistory([])}>Clear list</GhostButton>
+          </div>
           <ul className="space-y-1">
             {history.map((h) => (
               <li key={h} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-1.5">

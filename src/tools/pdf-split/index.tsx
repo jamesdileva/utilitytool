@@ -150,6 +150,14 @@ export default function PdfSplit() {
         )}
       </div>
 
+      {pageCount !== null && mode !== "ranges" ? (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {mode === "each"
+            ? `This creates ${pageCount} single-page PDFs — you'll save each one in turn (your browser may ask to allow multiple downloads; the desktop app shows a save dialog per file).`
+            : `This creates multiple files — you'll save each one in turn (browser: allow multiple downloads if asked; desktop app: one save dialog per file).`}
+        </p>
+      ) : null}
+
       <ErrorBox message={error} />
       <SuccessBox message={done} />
 
