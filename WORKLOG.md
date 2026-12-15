@@ -2,6 +2,12 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 9: File Tools — duplicates, batch rename, app leftover scanner (planned, full tier)
+
+**Owner decisions:** full scope — registry-driven installed-apps list + parsed uninstall execution (backend re-reads entry, no shell, command shown pre-confirm), orphaned-folder hunter (AppData/ProgramData), post-uninstall leftover scan (files + registry keys; HKCU deletable only after `reg export` backup, HKLM read-only), project-junk report for `C:\Users\j\Projects` (**generated dirs only — whole projects/`.git` never candidates; owner emphasised nothing important may be deleted**). Deletion = Recycle Bin via SHFileOperation, review-first with nothing pre-ticked, backend hard-denies system roots, best-effort restore point (admin may skip). Batch Rename with collision-detecting preview + rollback. Rust backend (`winreg`/`sha2`/`windows` crates), `cargo test` in gate; browser shows desktop-only notice. **Sprint 10 sketched:** separate Audio Trim and Video Trim tools (ffmpeg decision gets its own checkpoint). Full scope in `docs/ROADMAP.md` Sprint 9.
+
+_Status: PLAN ONLY — awaiting owner go-ahead before implementation begins._
+
 ## 2026-12-15 — Sprint 5: Windows packaging & hardening closer (in progress)
 
 **Plan/scope:** see `docs/ROADMAP.md` Sprint 5 (expanded). Packaging shipped in Sprint 0; this closer covers the remainders: clean-room test harness (no Sandbox/VM available — verified `WindowsSandbox.exe` absent; isolated-copy + stripped-PATH + temp-profile substitute, true clean-machine run stays on `future-testing.md`), signing decision (artifacts verified `NotSigned` → ship unsigned v1 with SmartScreen instructions + SHA-256 checksums via `scripts/release-checksums.ps1`, revisit certs only for public distribution), single-instance window focus, README install hardening. Out: updater, signing purchase, file associations, other OSes.
