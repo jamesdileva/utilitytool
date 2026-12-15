@@ -2,6 +2,14 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 4: Polish & persistence (in progress)
+
+**Plan/scope:** see `docs/ROADMAP.md` Sprint 4 (expanded). In: opt-in IndexedDB drafts (OFF by default, Restore/Discard banner, never auto-restore) for the 6 file/text tools; a11y (link cards, heading focus, labels); empty-state disabling + multi-download warnings; smoke extended (keyboard, drafts round-trip). Out: new tools, sync, signing, clean-machine test.
+
+**Gate note (owner decision):** the human `future-testing.md` pass is **deferred to the end** by explicit owner choice — features will be tried later and notes brought back for a further polish/hardening pass. Automated gate (build + smoke + tauri build) still applies to this sprint before commit/push.
+
+_Status: implementing…_
+
 ## 2026-12-15 — Sprint 0 human smoke (partial) + later-sprint flagship backlog
 
 **Owner smoke pass (partial):** clicked through the exe — navigation/visuals look great. Features not yet tried by owner in the exe, so the Sprint 0 gate stays **partially open**: the manual feature checklist now lives in `future-testing.md` (root) and Sprint 1+ planning is not blocked, but the checklist items remain tracked there until done or waived.
