@@ -6,7 +6,9 @@ Dated log of decisions and changes. Newest first. Update in the same change that
 
 **Owner decisions:** split approved — **Sprint 10 = Audio Trimmer, Sprint 11 = Video Trimmer** (spike-first). Audio exports **WAV + MP3** (lamejs, lazy); features = waveform trim, fades, gain/normalize, tape-style speed 0.5–2×, selection preview. Deferred: pitch-preserving stretch, reverse, EQ/effects, multitrack, recording. Sprint 11 sketch records the ffmpeg wasm-vs-sidecar spike criteria (codec-copy vs re-encode honesty, extract-audio bridge). Full scope in `docs/ROADMAP.md` Sprint 10.
 
-_Status: PLAN ONLY — awaiting owner go-ahead before implementation begins._
+**Delivered:** `src/tools/audio-trimmer/` (`index.tsx` waveform editor with drag/numeric selection, preview transport with loop + playhead, fades/gain-or-normalize/speed controls, offline render; `wav.ts` PCM16 encoder; `peaks.ts` envelope) + shared `src/lib/audio.ts` (peak/gain/normalize/smoothstep-fade sample math, duration/size estimates — reusable by Sprint 11). Exports: WAV (own encoder, source rate) and MP3 via lazy `@breezystack/lamejs` (Int16 conversion, 128/192/320 kbps; >48 kHz sources resample to 48 kHz for the encoder). Registered as tool #17 (new *Audio* category) with honest guide (tape-style speed pitch, 200 MB decode guard, MP3 lossy).
+
+**Verification:** `npm run build` ✅ (lamejs lazy chunk 162 KB) · `npm run test:smoke` **20/20** ✅ (generated 2 s tone WAV → UI trim 0.5–1.5 s → WAV RIFF header + ~1.0 s duration assert; MP3 frame-sync + size assert) · waveform screenshot inspected (selection handles exactly at 25%/75%, dimmed outside region) · `npm run tauri build` ✅ NSIS 3.13 MiB / MSI 4.25 MiB, exe launch-verified. Manual voice-clip checks in `future-testing.md` (deferred to end-of-project per owner).
 
 ## 2026-12-15 — Sprint 9: File Tools — duplicates, batch rename, app leftover scanner (planned, full tier)
 

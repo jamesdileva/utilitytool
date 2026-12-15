@@ -266,7 +266,7 @@ one harmless app uninstalled via the tool + leftover scan listed its keys · `np
 `cargo test`, `npm run test:smoke` (desktop-only notices + cards), `npm run tauri build` ✅ recorded.
 Manual safety checklist in `future-testing.md` — real deletions only on sacrificial copies first.
 
-### Sprint 10 — Audio Trimmer 🚧 PLANNED (owner split: audio here, video = Sprint 11)
+### Sprint 10 — Audio Trimmer ✅ implemented (owner split: audio here, video = Sprint 11)
 **Owner decisions:** separate Audio tool now (most audio people handle comes from video, but audio-only
 files deserve their own simple path); exports **WAV + MP3**; feature tier = trim core **+ speed**.
 
