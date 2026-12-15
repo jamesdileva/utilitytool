@@ -296,14 +296,44 @@ files deserve their own simple path); exports **WAV + MP3**; feature tier = trim
   `npm run tauri build` ✅ sizes recorded. Manual checks in `future-testing.md` (real voice memo,
   podcast snippet from a video's extracted audio later, clipping audibility).
 
-### Sprint 11 — Video Trimmer (planned sketch — spike first)
-Owner split puts video after audio. **First task is a spike, not code:** measure (a) ffmpeg.wasm lazy
-chunk (~30 MB, pure webview, slow re-encode) vs (b) native ffmpeg sidecar binary (fast codec-copy cuts,
-precise re-encode, but exe grows by tens of MB and needs sidecar packaging/signing thought).
-Deliverable of the spike: a measured recommendation + owner checkpoint. Tentative scope after that:
-video trim by timecodes with preview thumbnail strip, re-encode or copy mode labelled honestly
-(keyframe-bound copy cuts vs precise re-encode), **audio-only export** (the bridge to Sprint 10's tool),
-MP4/WebM/H264 constraints stated plainly. No promise until the spike reports.
+### Sprint 11 — Video Trimmer 🚧 PLANNED — spike done, WASM-bundled decision (owner approved)
+**Spike results (measured 2026-12-15, this machine):** ffmpeg.wasm **copy trim 84 ms** and ultrafast
+re-encode **2.3 s** for a 4 s 720p segment in Edge (single-thread core, CDN-loaded in the spike);
+native ffmpeg copy 90 ms / ultrafast 0.25 s / medium 0.67 s (same segment). Sizes: `@ffmpeg/core`
+tarball 19.68 MiB compressed (single ESM wasm = 32,232,419 bytes raw; package's second UMD copy is
+not bundled), multi-thread core needs SharedArrayBuffer/COOP-COEP (unavailable in Tauri custom
+protocol — single-thread only). Native sidecar: gyan essentials zip = **114 MiB** download alone;
+local shared build folder = 243 MiB — installer would balloon to ~100 MB+. **Decision (owner):
+bundle the single-thread ESM core as a Vite asset** (offline, no sidecar/AV issues; installer grows
+to an estimated ~22 MB — measured at the gate). First implementation task is proving the bundled-asset
+load path (`load({coreURL, wasmURL, workerURL})` from `?url` imports) in build + Tauri — the spike
+loaded from CDN, bundling/offline is the risk to burn down first.
+
+- **Editor (must):** open video (MP4/WebM/MOV/MKV where the browser can preview; decode for ffmpeg is
+  broader than preview — unsupported preview still trims via ffmpeg probed duration, labelled honestly);
+  `<video>` preview with seek + play-selection (loop-in-region preview, timeupdate enforcement);
+  trim by numeric start/end (+ drag timeline range if cheap), duration/output-size estimates per mode.
+- **Trim modes (must, labelled honestly in UI):**
+  - *Fast copy* (`-c copy`, input-seek): near-instant, but the start snaps to the nearest keyframe —
+    output may begin a few seconds early / differ from the requested start. Say so before exporting.
+  - *Precise re-encode* (libx264 ultrafast default, CRF quality select): frame-accurate, slower
+    (progress bar; wasm ≈9× native on the spike segment — minutes-scale for long clips, warned).
+  Output MP4 (H.264 + AAC, faststart moov) — WebM only if the bundled core's encoders prove present.
+- **Extract audio (must):** export the trimmed (or full) soundtrack as MP3/WAV via ffmpeg directly —
+  the bridge to Sprint 10's Audio Trimmer (mention it in both guides).
+- **Engine care (must):** virtual-FS memory limits stated (large files warn past ~500 MB — wasm FS
+  holds input+output in RAM); progress events wired to a determinate bar with time-remaining fallback;
+  core loads lazily on first video-tool use with its own loading state; GPL/LGPL license notices for
+  the bundled ffmpeg core recorded in the tool guide/README (implementation task).
+- **Out:** transitions/effects/titles, multi-track editing, subtitles burn-in, speed ramping (Sprint 10
+  audio speed is tape-style only — video speed is a later candidate), AV1/high-bitrate guarantees.
+- **Architecture:** `src/tools/video-trimmer/{index.tsx, ffmpegRunner.ts}` — runner module owns the
+  singleton FFmpeg instance, bundled-asset URLs, exec wrappers (copy/re-encode/extract), and progress.
+- **Exit criteria:** bundled-core load proven offline (dist contains exactly one wasm asset; app works
+  with network disabled) · trim a real-ish clip both modes + extract MP3, durations verified (±0.5 s
+  copy-keyframe caveat aside; ±0.1 s re-encode) · `npm run build` ✅ · smoke extended (fixture video →
+  UI trim → MP4 header/ftyp + duration probe asserts) ✅ recorded · `npm run tauri build` ✅ with the
+  actual installer size reported honestly. Manual checks in `future-testing.md`.
 
 ### Candidate pool (post-Sprint 8, pick by value/effort when we get there)
 

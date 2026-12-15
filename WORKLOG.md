@@ -2,6 +2,12 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 11: Video Trimmer (spike done — WASM-bundled decision)
+
+**Spike (measured, this machine):** generated a 12 s 720p H.264/AAC sample with system ffmpeg. Native: copy trim 0.09 s, ultrafast re-encode 0.25 s, medium 0.67 s (4 s segment). ffmpeg.wasm in Edge (temp spike project, CDN core): load 1.3 s, **copy trim 84 ms**, ultrafast re-encode **2.3 s**. Sizes: `@ffmpeg/core` tarball 19.68 MiB / single ESM wasm 32.2 MB raw (multi-thread core unusable without SharedArrayBuffer/COOP-COEP in Tauri); native essentials zip 114 MiB, local shared build 243 MiB → sidecar installer ~100 MB+. **Owner decision: bundle single-thread ESM core as Vite asset** (~22 MB installer est., offline, no sidecar). Risks carried into implementation: bundled `?url` load path must be proven first (spike used CDN), wasm FS RAM limits on large files, GPL/LGPL notices for the core, re-encode speed on long clips (progress UI). Full scope in `docs/ROADMAP.md` Sprint 11.
+
+_Status: PLAN ONLY — awaiting owner go-ahead before implementation begins._
+
 ## 2026-12-15 — Sprint 10: Audio Trimmer (planned — split from video)
 
 **Owner decisions:** split approved — **Sprint 10 = Audio Trimmer, Sprint 11 = Video Trimmer** (spike-first). Audio exports **WAV + MP3** (lamejs, lazy); features = waveform trim, fades, gain/normalize, tape-style speed 0.5–2×, selection preview. Deferred: pitch-preserving stretch, reverse, EQ/effects, multitrack, recording. Sprint 11 sketch records the ffmpeg wasm-vs-sidecar spike criteria (codec-copy vs re-encode honesty, extract-audio bridge). Full scope in `docs/ROADMAP.md` Sprint 10.
