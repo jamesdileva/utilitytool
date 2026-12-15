@@ -15,6 +15,11 @@ declare global {
   }
 }
 
+/** True inside the Tauri desktop shell (vs plain browser). */
+export function isDesktopApp(): boolean {
+  return isTauri();
+}
+
 function isTauri(): boolean {
   const w = window as TauriWindow;
   return Boolean(w.__TAURI_INTERNALS__ || w.__TAURI__);

@@ -220,7 +220,7 @@ the guide states plainly they are *not* certified legal e-signatures.
   (pdf.js chunk reported honestly). Manual checklist in `future-testing.md` (284-page navigation,
   zoom-change alignment, encrypted file, rotated page behaviour).
 
-### Sprint 9 — File Tools: duplicates, batch rename & app leftover scanner 🚧 PLANNED — full tier (desktop-only)
+### Sprint 9 — File Tools: duplicates, batch rename & app leftover scanner ✅ implemented (full tier, desktop-only; human safety pass deferred to `future-testing.md`)
 **Owner decisions:** full scope incl. registry uninstaller execution; deletions via **Windows Recycle Bin**
 (SHFileOperation), review-first, **nothing pre-ticked**; owner projects live under `C:\Users\j\Projects`
 (full of stale data, but nothing important may be deleted by false positives — safety design below).

@@ -121,8 +121,8 @@ async function main() {
   try {
     await check("landing: 10 tool cards + search filters", async () => {
       await page.goto(BASE, { waitUntil: "networkidle" });
-      assert((await page.locator("article").count()) === 13, "expected 13 tool cards");
-      assert((await page.locator('a[href^="#/tool/"]').count()) === 13, "expected 13 tool card links");
+      assert((await page.locator("article").count()) === 16, "expected 16 tool cards");
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 16, "expected 16 tool card links");
       await shot("landing");
       await page.getByPlaceholder(/Search tools/).fill("join pdf");
       await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
@@ -324,6 +324,17 @@ async function main() {
       assert((await page.locator("textarea").first().inputValue()).includes("draft-doc-unique-789"), "draft content not restored");
       await page.getByLabel(/Save a draft on this device/).uncheck();
       await page.waitForTimeout(800);
+    });
+
+    await check("file-tools: desktop-only notice in browser for all 3 tools", async () => {
+      for (const [id, heading] of [
+        ["duplicate-finder", "Duplicate Finder"],
+        ["batch-rename", "Batch Rename"],
+        ["app-cleaner", "App Cleaner & Leftovers"],
+      ]) {
+        await tool(id, heading);
+        await page.getByText(/Desktop app only/).waitFor();
+      }
     });
 
     await check("password-generator: generates strong secret + entropy", async () => {
