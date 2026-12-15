@@ -6,7 +6,9 @@ Dated log of decisions and changes. Newest first. Update in the same change that
 
 **Plan/scope:** see `docs/ROADMAP.md` Sprint 5 (expanded). Packaging shipped in Sprint 0; this closer covers the remainders: clean-room test harness (no Sandbox/VM available — verified `WindowsSandbox.exe` absent; isolated-copy + stripped-PATH + temp-profile substitute, true clean-machine run stays on `future-testing.md`), signing decision (artifacts verified `NotSigned` → ship unsigned v1 with SmartScreen instructions + SHA-256 checksums via `scripts/release-checksums.ps1`, revisit certs only for public distribution), single-instance window focus, README install hardening. Out: updater, signing purchase, file associations, other OSes.
 
-_Status: implementing…_
+**Delivered:** `scripts/clean-room.ps1` (isolated binary copy outside the repo, PATH stripped to system dirs — no Node/Rust — temp-profile env, landing screenshot, single-instance check, clean close), `scripts/release-checksums.ps1` (SHA256SUMS.txt with sizes + Authenticode status per artifact), single-instance plugin (second launch focuses the existing window; `Manager` trait import caught by build), README Install section (installer vs portable, SmartScreen "More info → Run anyway" for unsigned v1, WebView2 requirement + remedy, Get-FileHash verification).
+
+**Verification:** `npm run build` ✅ (via smoke) · `npm run test:smoke` **18/18** ✅ · `npm run tauri build` ✅ NSIS 2.91 MiB / MSI 3.96 MiB, portable 11.02 MiB, all `NotSigned` (verified) · **clean-room PASS** ✅ — copied exe launched with no Node/Rust on PATH, landing screenshot shows all 13 tool cards rendering, second launch produced no duplicate process, clean close. Honest limits: no Windows Sandbox/VM on the dev machine, so the true clean-machine run (fresh Windows install, SmartScreen walkthrough, installer install/uninstall) is on the `future-testing.md` Sprint 5 checklist; WebView2 known-folder profile paths may ignore the temp env redirect (binary independence from the repo/dev-tools is what's proven).
 
 ## 2026-12-15 — Sprint 8: PDF Annotate & Sign (planned — core tier)
 
