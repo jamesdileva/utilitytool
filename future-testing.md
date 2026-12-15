@@ -103,6 +103,17 @@ Use `test-docs/document-sample.md` (exercises every supported feature):
 - [ ] **Encrypted PDF:** password-protected copy shows the friendly message, no crash/hang
 - [ ] **Rotated page:** a landscape/rotated-page PDF — note whether flattened annotations align (known limitation area from the plan; record findings here)
 
+## Sprint 5 hardening (pending — true clean-machine pass)
+
+The automated clean-room simulation (`scripts/clean-room.ps1`) passed on the dev machine. Still to verify on a machine that has never seen this repo (Windows Sandbox, a VM, or a friend/family PC):
+
+- [ ] **Fresh-machine launch:** copy only the portable `utility-hub.exe` over (no Node/Rust installed or on PATH) → launches, dashboard renders, a PDF merge + a download work (native save dialog included)
+- [ ] **Installer:** run `utility-hub_*_x64-setup.exe` → Start menu entry appears → app runs → uninstall via Settings → Apps removes it cleanly
+- [ ] **SmartScreen:** first run shows the expected unsigned-app warning → "More info → Run anyway" proceeds normally
+- [ ] **Checksum:** `Get-FileHash` on the downloaded setup exe matches the published SHA256SUMS value
+- [ ] **Single-instance:** double-clicking the exe (or the shortcut) twice focuses the one window instead of opening a second
+- [ ] **WebView2-missing machine (if handy):** on a machine without the runtime, observe the failure mode and confirm the README remedy text matches reality
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.
