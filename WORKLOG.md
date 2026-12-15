@@ -1,0 +1,53 @@
+# WORKLOG
+
+Dated log of decisions and changes. Newest first. Update in the same change that does the work.
+
+## 2026-12-15 — Sprint process adopted + automated smoke gate (Sprint 0)
+
+**Decision (owner):** every sprint follows Plan → Scope → Implement → Test → Smoke gate (together) → Commit & push, with no sprint starting until the previous smoke gate is recorded. Codified in `AGENTS.md` ("Sprint workflow") and the checklist at the top of `docs/ROADMAP.md`. Sprints land via `sprint-N-<slug>` branches merged to `main`.
+
+**Test gate implemented:** `scripts/smoke-test.mjs` (`npm run test:smoke`, playwright-core + system Edge, no browser download) drives the production build end-to-end — landing/search, all 10 tools incl. real file uploads, downloads, error paths, and a SHA-256 known-answer check. Screenshots in `test-results/` (ignored).
+
+**Result: 11/11 passed** — and the pass earned its keep immediately:
+
+- **Bug found & fixed:** Compress/Convert failed in Edge because `createImageBitmap(File)` rejected a valid PNG and the fallback *also* relied on `createImageBitmap(img)`. `src/lib/image.ts` now falls back to drawing the decoded `HTMLImageElement` directly. Rebuilt + re-smoked green; exe rebuilt with the fix (NSIS 2.34 MiB / MSI 3.39 MiB / portable 10.43 MiB — sizes unchanged).
+- Landing assertion was a test bug (strict-mode text match), fixed in the script, not the app.
+- Screenshots inspected: landing in the packaged exe (previous entry) + pdf-merge/QR/password in the web build — all render correctly.
+
+**Smoke gate status: automated ✅ · human checklist pending** (owner + agent, in the packaged exe): native Save-dialog downloads, drag-&-drop of a real photo + real PDFs, split-every-page multi-download, QR scan with a phone camera. Sprint 1 does not start until this is recorded here (or explicitly waived).
+
+**Delivery:** Sprint 0 (`sprint-0-foundations`) committed, pushed, and merged to `main` as v0.1.0.
+
+## 2026-12-15 — Project kickoff: docs, stack decisions, scaffold
+
+**Decisions (from owner brainstorm):**
+- Desktop packaging: **Tauri 2** (small exe, native dialogs) over Electron (~150MB). Rust 1.98 + Node 24 confirmed installed on dev machine.
+- Frontend: **React + Vite + TypeScript + Tailwind CSS** (matches original README promise).
+- Scope: **Top-10 tools, no bloat** — PDF core (the original README vision) + general crowd-pleasers people currently hunt on ad/paywall sites (image compress/convert, QR, JSON, text, password, hash). Workflows from the old README (job/study/rental packagers) become *tutorials/presets over PDF Merge* in Sprint 3, not separate tools.
+- Removed untracked `confirm.md` (AI summary artifact, not a spec) and git-ignored the name.
+- Landing page first: dashboard generated from a tool registry, per-tool "How to use" guides, search/favorites/recents. This is the app's front door in both web and exe.
+
+**Added:**
+- `.gitignore` (node/dist/tauri-target/env/installer artifacts; `Cargo.lock` committed).
+- `AGENTS.md` (agent + contributor guardrails), this `WORKLOG.md`.
+- `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`.
+- Rewrote `README.md` to describe the actual (in-progress) project instead of aspirational features.
+
+**Verification:** `node v24.14.1`, `npm 11.11.0`, `cargo/rustc 1.98.0` present.
+
+**Built (v0.1.0, same session):**
+
+- Vite+React+TS+Tailwind v4 scaffold; Tauri 2 shell (`src-tauri/`) with dialog/fs plugins, capabilities scoped to user-chosen save paths, strict CSP, NSIS+MSI bundles.
+- **All 10 tools implemented** (not just Sprint 0/1 — tools are small enough that the registry pattern made the full set tractable): PDF Merge & Reorder (+ job/study/rental preset guidance), Split & Extract, Images→PDF, Image Compress, Image Convert & Resize, QR Generator (text/Wi-Fi, PNG/SVG), JSON Formatter (line:col errors), Text Toolkit, Password Generator (crypto RNG + passphrases + entropy meter), Hash/Checksum (SHA-1/256/384/512 + compare). Each tool has registry-driven guide steps/tips.
+- Landing dashboard: hero + Ctrl+K search (keyword synonyms), category filters, favorites (★), recents, first-visit explainer; hash routing `#/`, `#/tool/<id>`; per-tool lazy chunks (`pdf-lib`'s 418 KB chunk loads only when a PDF tool opens).
+- `npm run build` ✅ green (after fixing lucide `AlertTriangle`→`TriangleAlert`, missing `Minify` icon → `Shrink`, pdf-lib `Uint8Array`→Blob typing via `blobFromBytes`).
+- `npm run tauri build` ✅: `utility-hub_0.1.0_x64-setup.exe` (**2.34 MiB** NSIS), `utility-hub_0.1.0_x64_en-US.msi` (3.39 MiB), portable `utility-hub.exe` (10.43 MiB). Identifier fixed to `com.utilityhub.desktop` (`.app` suffix warning) and rebuilt.
+- Portable exe smoke-launched: window titled "Utility Hub", landing screenshot-verified rendering inside the webview, clean close.
+
+**Not yet verified (honest gaps):** per-tool E2E in the GUI (especially the native Save dialog flow — needs a human click-through), clean-machine test without Node/Rust, code signing (unsigned → SmartScreen warning is expected for v1). These are Sprint 4/5 exit criteria in `docs/ROADMAP.md`.
+
+## Next
+
+- Human smoke-test pass: one real file through each tool in the packaged exe.
+- Sprint 4 polish: IndexedDB opt-in drafts, a11y pass, empty/error states review.
+- Sprint 5: clean-machine test, installer polish, signing decision.

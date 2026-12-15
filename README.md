@@ -1,87 +1,69 @@
-🧰 Utility Hub (Super PDF + More)
+# 🧰 Utility Hub
 
-A fast, privacy-first, no-login utility toolkit built with React.
+A fast, private, local-first Windows utility dashboard — the small tools you usually have to hunt down on an ad-heavy website or pay for, in one app that runs entirely on your device.
 
-This app focuses on real-world workflows instead of just basic tools — everything runs entirely in your browser. No uploads, no tracking, no ads.
+**No accounts. No uploads. No tracking. No backend.** Your files never leave your machine.
 
-🚀 Features
-📄 PDF Tools
-Merge multiple PDFs into one
-Reorder pages before merging
-Split PDF into separate files
-Compress PDF size (coming soon)
-Convert images → PDF
-Drag & drop file upload
-⚡ Workflow Tools (Core Idea)
+Built with Tauri 2 (tiny native shell) + React/Vite/TypeScript/Tailwind, packaged as a Windows exe.
 
-Instead of just tools, Utility Hub provides real-life workflows:
+## What it is
 
-🧾 Job Application Packager
-Combine resume, cover letter, and certificates into one clean PDF
-📚 Study Pack Builder
-Merge lecture slides, notes, and assignments
-Reorder and organize materials easily
-🏠 Rental Application Packager
-Combine ID, proof of income, and documents into one file
-🧾 Receipt Combiner
-Merge receipts and auto-order them (future feature)
-🧠 Smart Features (Planned)
-Auto-rotate scanned pages
-Remove blank pages
-Detect duplicate pages
-Auto file naming
-Basic OCR (text extraction)
-🔐 Privacy First
-100% client-side processing
-Files never leave your device
-No backend, no tracking, no login
-💾 Saving & Persistence
+Open the app and you land on a dashboard of tools — each card says what the tool does in one line. Click a tool, do your 1–2 jobs, download the result. Every tool page includes a short **"How to use"** guide (steps + tips) because the point is that it's easier than the website you were avoiding.
 
-Currently:
+### The Top 10 tools (v1)
 
-Files are processed in memory and downloaded directly
+| Tool | What it does |
+|---|---|
+| **Merge & Reorder PDFs** | Join PDFs into one, in your order (job-application / study / rental packs are guided presets) |
+| **Split & Extract PDFs** | Split by page range or extract pages into a new PDF |
+| **Images → PDF** | Turn a stack of photos/scans into one PDF |
+| **Compress Images** | Batch-shrink JPG/PNG/WebP with before/after sizes |
+| **Convert & Resize Images** | PNG ↔ JPG ↔ WebP, plus resize |
+| **QR Code Generator** | Text/URL/Wi-Fi QR codes, custom size/color, PNG/SVG |
+| **JSON Formatter** | Format, validate (with useful errors), minify |
+| **Hash / Checksum** | SHA-256 etc. of text or files; compare two hashes |
+| **Text Toolkit** | Word counts, case, dedupe/sort lines, find & replace |
+| **Password Generator** | Crypto-secure passwords/passphrases + strength meter |
 
-Planned:
+Status: see `docs/ROADMAP.md` for sprint progress and what's deferred (and why).
 
-Save projects locally using IndexedDB
-Restore previous sessions
-Offline-first experience
-🛠️ Tech Stack
-React (Frontend)
-pdf-lib (PDF manipulation)
-PDF.js (rendering)
-IndexedDB (planned for local storage)
-📦 Getting Started
-git clone https://github.com/yourusername/utility-hub.git
-cd utility-hub
+## Run it (web dev mode)
+
+Requires Node 18+.
+
+```powershell
 npm install
-npm run dev
-🎯 Goals
-Build a fast, clean, no-friction utility tool
-Focus on real-world workflows instead of isolated features
-Keep everything private and local-first
-📌 Roadmap
-v1
-PDF merge
-Drag & drop UI
-Page reordering
-v2
-Split + compress
-Image → PDF
-v3
-Workflow templates
-IndexedDB saving
-v4
-Smart automation features (auto-cleanup, OCR)
-🤝 Contributing
+npm run dev        # http://localhost:5173
+npm run build      # production web build -> dist/
+```
 
-This project is open to ideas and improvements.
-Feel free to fork, suggest features, or open issues.
+## Run it (Windows desktop app)
 
-📄 License
+Requires Rust (MSVC tooling) + WebView2 (preinstalled on Windows 10/11):
 
-MIT License
+```powershell
+npm install
+npm run tauri dev      # desktop app in dev mode
+npm run tauri build    # Windows exe + installer -> src-tauri/target/release/
+```
 
-💡 Inspiration
+The build produces both an NSIS installer and a portable `utility-hub.exe` you can run unpacked.
 
-Built to replace slow, ad-heavy online tools with something simple, fast, and private.
+## Privacy
+
+100% client-side processing. Files are handled in memory and only leave the app when *you* download the result. Preferences (favorites, recents) are stored locally on your device. Works fully offline / in airplane mode.
+
+## Project docs
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how it's built and why (Tauri, registry pattern, packaging)
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — Top-10 list, sprint plan, deferred ideas
+- [`AGENTS.md`](AGENTS.md) — contributor/agent guardrails
+- [`WORKLOG.md`](WORKLOG.md) — decision/change log
+
+## Tech stack
+
+React + Vite + TypeScript + Tailwind CSS · Tauri 2 (Rust) · `pdf-lib` (PDFs) · `qrcode` (QR) · Canvas API (images) · Web Crypto (hash/password) · Lucide icons
+
+## License
+
+MIT
