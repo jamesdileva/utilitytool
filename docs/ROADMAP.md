@@ -138,10 +138,42 @@ added to `future-testing.md` (real photo: exposure rescue, clone-stamp object re
 photo, keystoned document straightened) — human pass deferred to end-of-project per owner, automated
 gate must pass before merge.
 
-### Sprint 7 — Document Writer ("Word, minus Word")
-- **In:** formatted writing surface (headings, bold/italic, lists, alignment) with live page preview, templates (letter, résumé outline, invoice), export PDF + DOCX (+ plain text/HTML), drafts autosaved on-device (needs Sprint 4 IndexedDB).
-- **Out:** tracked changes, comments/collaboration, macros, pixel-perfect Word pagination (preview is honest about flow, not identical).
-- **Exit:** a template letter exported to PDF and DOCX that opens cleanly in Word/LibreOffice.
+### Sprint 7 — Document Writer ("Word, minus Word") 🚧 PLANNED — Markdown model + DOCX
+**Owner decisions:** editing model = **Markdown + live A4 preview** (same source drives every export;
+rich-text WYSIWYG rejected as export-fidelity/paste risk); **DOCX export included in v1** (`docx` npm
+library, lazy chunk, fully offline generation).
+
+- **Editor (must):** title field + markdown textarea with a one-line syntax cheat-sheet; live page
+  preview (A4/Letter aspect, shadow page, honest flow wording — not pixel-identical Word pagination).
+  Own small parser → block AST (`markdown.ts`): headings 1–3(+4–6 styled as 3), paragraphs, bullet &
+  numbered lists, quotes, horizontal rules, code fences, links (http/https/mailto only), inline
+  bold/italic/code, tables (preview + DOCX; PDF renders rows as wrapped text in v1). All input escaped
+  before HTML generation — no raw-HTML injection path.
+- **Templates (must):** Blank, Letter, Résumé skeleton, Meeting Notes, Report/Essay. One click replaces
+  the document (with confirm-free undo via draft/Reset-to-template note). Invoice stays a later
+  candidate (needs table layout + totals, its own scope).
+- **Exports (must):**
+  - **PDF** (`pdfExport.ts`, `pdf-lib`): real layout engine — A4/Letter, margins, serif/sans/mono
+    standard fonts (regular/bold/italic/bold-italic), word-wrap (overlong tokens char-split), lists
+    with markers, quotes indented, code blocks on shaded boxes, automatic page breaks. Long documents
+    paginate; nothing silently truncates.
+  - **DOCX** (`docxExport.ts`, `docx` lib): styles for headings/body, bold/italic/code runs, bullet &
+    numbered lists, quotes, tables, page size + font from settings. Opens in Word/LibreOffice/Docs.
+  - **HTML** (standalone file, inline CSS mirroring the preview) + plain-text download of the markdown.
+  - Filenames slugified from the document title.
+- **Settings (must):** page size (A4/Letter), font (Serif/Sans/Mono) — applied consistently to preview,
+  PDF, and DOCX. Word count/reading time reuse Text Toolkit logic where practical.
+- **Drafts (must):** reuse Sprint 4 `useToolDraft` — opt-in toggle saves `{title, content, font,
+  pageSize}` as JSON text to IndexedDB; restore banner on return. Load/save `.md` files too.
+- **Out:** WYSIWYG editing, tracked changes/comments/collaboration, macros, headers/footers/page
+  numbers, embedded images, .doc (legacy), pixel-perfect Word pagination claims.
+- **Architecture:** `src/tools/document-writer/{index.tsx, markdown.ts, pdfExport.ts, docxExport.ts,
+  templates.ts}` — AST is the single source for preview/PDF/DOCX/HTML so exports can't drift apart.
+- **Exit criteria:** a template letter exported to PDF + DOCX opens cleanly in Word/LibreOffice
+  (manual check listed in `future-testing.md`) · `npm run build` ✅ · smoke extended (template load →
+  preview renders → PDF header/page-count assert, DOCX zip-header assert, HTML download) ✅ recorded ·
+  `npm run tauri build` ✅ sizes recorded (note the lazy `docx` chunk size honestly). Sample doc with
+  every syntax feature: `test-docs/document-sample.md`.
 
 ### Sprint 8 — PDF Annotate & Sign ("Acrobat, minus Acrobat")
 - **In:** render pages in-app (`pdf.js`, lazy), add/move/delete text notes, arrows/freehand, drawn or uploaded signature + date stamp, flatten and save a new PDF.

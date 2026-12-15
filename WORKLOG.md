@@ -2,6 +2,12 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 7: Document Writer (planned — Markdown + DOCX)
+
+**Owner decisions:** editing model = Markdown + live A4/Letter preview (WYSIWYG rejected: paste/export-fidelity risk); **DOCX export included in v1** (`docx` lib, lazy, offline). One block-AST drives preview/PDF/DOCX/HTML so exports can't drift. Templates: Blank, Letter, Résumé skeleton, Meeting Notes, Report/Essay (invoice deferred — needs table/total layout of its own). Drafts reuse Sprint 4 `useToolDraft` (opt-in, JSON payload). Out: WYSIWYG, tracked changes/comments, images, headers/footers, pixel-perfect Word pagination claims. Full scope + architecture + exit criteria in `docs/ROADMAP.md` Sprint 7; syntax fixture `test-docs/document-sample.md`.
+
+_Status: PLAN ONLY — awaiting owner go-ahead before implementation begins._
+
 ## 2026-12-15 — Sprint 6: Image Editor Lite (planned, fuller tier)
 
 **Owner direction:** ship the valuable Photoshop edits, not rotate/crop (every phone already does those).
