@@ -2,6 +2,12 @@
 
 Dated log of decisions and changes. Newest first. Update in the same change that does the work.
 
+## 2026-12-15 — Sprint 8: PDF Annotate & Sign (planned — core tier)
+
+**Owner decisions:** core annotations only (form filling + continuous scroll deferred as separate candidates); signature by draw pad **and** upload, explicitly convenience images — not certified e-signatures (guide states this). Rendering via lazy `pdfjs-dist` with Vite worker asset; annotations in relative page coordinates over an SVG/DOM overlay; flatten via pdf-lib in one coordinate-conversion helper (flagged highest-risk). Draft persistence is a stretch, not an exit blocker. Out: underlying-text editing, legal e-sign, redaction/OCR/collaboration. Full scope in `docs/ROADMAP.md` Sprint 8.
+
+_Status: PLAN ONLY — awaiting owner go-ahead before implementation begins._
+
 ## 2026-12-15 — Sprint 7: Document Writer (planned — Markdown + DOCX)
 
 **Owner decisions:** editing model = Markdown + live A4/Letter preview (WYSIWYG rejected: paste/export-fidelity risk); **DOCX export included in v1** (`docx` lib, lazy, offline). One block-AST drives preview/PDF/DOCX/HTML so exports can't drift. Templates: Blank, Letter, Résumé skeleton, Meeting Notes, Report/Essay (invoice deferred — needs table/total layout of its own). Drafts reuse Sprint 4 `useToolDraft` (opt-in, JSON payload). Out: WYSIWYG, tracked changes/comments, images, headers/footers, pixel-perfect Word pagination claims. Full scope + architecture + exit criteria in `docs/ROADMAP.md` Sprint 7; syntax fixture `test-docs/document-sample.md`.

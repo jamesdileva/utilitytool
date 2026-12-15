@@ -92,6 +92,17 @@ Use `test-docs/document-sample.md` (exercises every supported feature):
 - [ ] **Draft:** enable draft toggle, write, close/reopen exe → restore banner brings back title + text + settings
 - [ ] **Load/Save .md:** sample saved from the editor reopens with identical preview
 
+## Sprint 8 PDF Annotate & Sign (pending — manual pass after implementation)
+
+- [ ] **Sign-off flow:** open a real multipage form/letter → draw signature on the pad → place on the signature line → export → reopened PDF shows the signature exactly where placed (check at Fit zoom *and* 200%)
+- [ ] **Text + note:** add a text box mid-page and a sticky note in the margin → both survive flatten in the right positions; note text is edited from the inspector
+- [ ] **Pen/arrow/highlight:** freehand circle around a clause, an arrow to a figure, a highlight over a paragraph — all present after export, none shifted
+- [ ] **Zoom alignment:** annotate at Fit, switch to 200% (annotations must not drift), annotate more, export, verify
+- [ ] **Page navigation on a big file:** the 284-page root test PDF — jump to page 200, annotate, jump back, export (page count unchanged, annotation on the right page)
+- [ ] **Undo/delete:** undo a stroke, delete a text box with the Delete key, redo — inspector always matches the page
+- [ ] **Encrypted PDF:** password-protected copy shows the friendly message, no crash/hang
+- [ ] **Rotated page:** a landscape/rotated-page PDF — note whether flattened annotations align (known limitation area from the plan; record findings here)
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.
