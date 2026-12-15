@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Fingerprint, KeyRound, Layers, Minimize2, QrCode, Scissors, Type, Image as ImageIcon } from "lucide-react";
+import { ArrowLeftRight, Braces, Fingerprint, KeyRound, Layers, Minimize2, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
 import type { ToolDef } from "./types";
 
 /**
@@ -117,6 +117,33 @@ export const TOOLS: ToolDef[] = [
       ],
     },
     load: () => import("./image-convert"),
+  },
+  {
+    id: "image-editor",
+    name: "Image Editor",
+    tagline: "Fix and retouch one photo properly: levels, curves, clone stamp, perspective.",
+    category: "Images",
+    icon: SlidersHorizontal,
+    keywords: ["photo editor", "photoshop lite", "retouch", "levels", "curves", "clone stamp", "red eye", "perspective", "liquify", "fix photo"],
+    guide: {
+      steps: [
+        "Open a photo. Adjust tab: fix exposure/contrast first, then colour (saturation, vibrance, temperature), watching the histogram — a healthy photo's hump sits in the middle without slamming the edges.",
+        "Try a one-click look (Vivid Pop, Matte Fade, Mono…). Presets only set sliders — tweak from there or Reset adjustments.",
+        "Retouch tab: pick a brush. Clone Stamp — set a source point (Shift+click), then paint to copy clean texture over distractions. Spot Fix dabs blemishes. Dodge lightens, Burn darkens. Red-Eye/Whiten/Smooth are targeted: brush only where needed.",
+        "Transform tab: Crop by dragging, fine-rotate to straighten horizons, or Perspective — drag the four corners onto your subject's corners and Apply to fix keystoning in document/sign photos.",
+        "Overlay tab: add text, a second photo (blend modes!), or draw a shape/arrow; click it on the photo to edit or delete.",
+        "Export in the format/quality you need. Undo/Redo covers every step; Reset all returns to the loaded photo.",
+      ],
+      tips: [
+        "This is the valuable 90% of Photoshop for everyday photos — deliberately without layers, PSD, or AI guessing. Be suspicious of any 'magic erase' that promises otherwise offline.",
+        "Photos larger than 2560px are downscaled for editing speed (the editor says so) — for full-resolution batch work use Compress/Convert instead.",
+        "Liquify is easy to overdo: small strength, short strokes, check at 100% zoom. Cartoonish is one drag away.",
+        "Curves: drag points to bend tones (S-curve = contrast), double-click a point to remove it, click empty graph to add one.",
+        "Clone stamp source follows your stroke at a fixed offset — set it on clean texture near the blemish, not on the blemish itself.",
+        "Spot Fix/Smooth are honest blur-patch tools, not content-aware AI — for removing whole objects, clone stamp from a matching area works better.",
+      ],
+    },
+    load: () => import("./image-editor"),
   },
   {
     id: "qr-generator",

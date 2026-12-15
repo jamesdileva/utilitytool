@@ -121,11 +121,12 @@ async function main() {
   try {
     await check("landing: 10 tool cards + search filters", async () => {
       await page.goto(BASE, { waitUntil: "networkidle" });
-      assert((await page.locator("article").count()) === 10, "expected 10 tool cards");
-      assert((await page.locator('a[href^="#/tool/"]').count()) === 10, "expected 10 tool card links");
+      assert((await page.locator("article").count()) === 11, "expected 11 tool cards");
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 11, "expected 11 tool card links");
       await shot("landing");
       await page.getByPlaceholder(/Search tools/).fill("join pdf");
       await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 1, "search should leave one tool link");
       assert(
         (await page.locator("article").first().innerText()).includes("Merge & Reorder PDFs"),
         "search 'join pdf' should isolate Merge",
@@ -187,6 +188,29 @@ async function main() {
       await page.getByText(/Results \(1\)/).waitFor();
       await shot("image-convert");
       const name = await clickDownload(page.getByRole("button", { name: "Save" }).first());
+      assert(name.endsWith(".jpg"), `expected jpg download, got ${name}`);
+    });
+
+    await check("image-editor: open, preset, brush stroke, undo, export", async () => {
+      await tool("image-editor", "Image Editor");
+      await upload(png);
+      await page.getByText(/Working 1×1/).waitFor();
+      await page.getByRole("button", { name: "Vivid Pop" }).click();
+      await page.getByRole("button", { name: "Retouch" }).click();
+      await page.getByRole("button", { name: "Dodge" }).click();
+      const canvas = page.locator('canvas[aria-label="Photo editing canvas"]');
+      const box = await canvas.boundingBox();
+      assert(box && box.width > 50, "editor canvas not laid out");
+      const cx = box.x + box.width / 2;
+      const cy = box.y + box.height / 2;
+      await page.mouse.move(cx - 20, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx + 20, cy, { steps: 5 });
+      await page.mouse.up();
+      await shot("image-editor");
+      await page.getByRole("button", { name: "Undo" }).click();
+      await page.waitForTimeout(400);
+      const name = await clickDownload(page.getByRole("button", { name: /Export edited photo/ }));
       assert(name.endsWith(".jpg"), `expected jpg download, got ${name}`);
     });
 

@@ -79,7 +79,7 @@ presets/templates over options, zero bloat. Honest exclusions stay excluded (no 
 pixel-perfect Word pagination, no plugin ecosystems). Two guardrails still apply: 100% local,
 and each clone is still 1–2 jobs shipped as its own tool page.
 
-### Sprint 6 — Image Editor Lite ("Photoshop, minus Photoshop") 🚧 PLANNED — fuller tier
+### Sprint 6 — Image Editor Lite ("Photoshop, minus Photoshop") ✅ implemented (fuller tier; human gate deferred to end-of-project)
 **Goal (owner direction):** not phone-gallery rotate/crop — the valuable pro edits people pay for:
 correct a badly shot photo, retouch skin/blemishes, fix red-eye, straighten a keystoned document
 photo, rescue a scanned page. One image, one screen, presets over panels.
@@ -117,6 +117,14 @@ shape/arrow drawing for screenshots. Overlays stay editable until export flatten
 content-aware object removal, AI background removal (most-demanded but model-size/quality risk —
 separate research spike after Sprint 6, not promised here), batch editing, RAW/HEIC, CMYK/print,
 panorama/HDR merge.
+
+> **End-of-project discussion list (owner, 2026-12-15):** revisit the "Out" items once the core
+> editor ships — especially **generative fill** and **content-aware removal**, which may be worth
+> adding. Honest constraint to evaluate then: both need AI models. Options to weigh at that time:
+> bundled ONNX models (exe size balloons past the current 2.3 MB), a user-downloaded model pack on
+> first use (breaks the offline, zero-setup promise), or classical patch-based approximations
+> (Sprint 6's clone/spot tools — no magic claimed). Same evaluation applies to AI background
+> removal. No decision until that discussion.
 
 **Architecture:** `src/tools/image-editor/` — `index.tsx` (state/history/layout), `engine.ts`
 (pixel LUTs, patch brushes, triangle warp, liquify displacement — pure-ish, canvas-in/out),
