@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Fingerprint, KeyRound, Layers, Minimize2, PenLine, PenTool, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
+import { ArrowLeftRight, Braces, Copy, Eraser, Fingerprint, KeyRound, Layers, Minimize2, PenLine, PenTool, Pencil, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
 import type { ToolDef } from "./types";
 
 /**
@@ -194,6 +194,77 @@ export const TOOLS: ToolDef[] = [
       ],
     },
     load: () => import("./pdf-annotate"),
+  },
+  {
+    id: "duplicate-finder",
+    name: "Duplicate Finder",
+    tagline: "Find exact duplicate files across your folders — recycle the copies, keep the disk.",
+    category: "Files",
+    icon: Copy,
+    keywords: ["duplicate files", "find duplicates", "dedupe files", "same file twice", "free disk space", "clean duplicates"],
+    guide: {
+      steps: [
+        "Add the folders likely to hold copies (Downloads, Pictures, a project tree — not the whole drive for a first pass).",
+        "Set a minimum file size (1 MB+ catches the worthwhile space quickly) and Find duplicates. Big scans show live progress and can be cancelled.",
+        "Review each group: identical SHA-256 content, shown with size and dates. Use Keep oldest/newest to tick the rest, or tick copies by hand.",
+        "Review the deletion summary (paths + total size), optionally create a restore point, then move to the Recycle Bin — restorable in Explorer if you change your mind.",
+      ],
+      tips: [
+        "Desktop-only by design (it needs real filesystem access) — in a browser tab the tool explains itself instead of failing.",
+        "Duplicates are verified by full-file hash, not just names/sizes. Files that merely share a name are never grouped.",
+        "System folders (Windows, Program Files) are refused by an independent backend safety check, even if picked by accident.",
+        "Camera-photo libraries (Lightroom/RAW + JPG pairs) are *not* duplicates — different content, different hashes, never grouped.",
+      ],
+    },
+    load: () => import("./duplicate-finder"),
+  },
+  {
+    id: "batch-rename",
+    name: "Batch Rename",
+    tagline: "Rename a whole folder at once — with a preview that blocks collisions.",
+    category: "Files",
+    icon: Pencil,
+    keywords: ["batch rename", "rename files", "bulk rename", "number files", "find and replace filenames"],
+    guide: {
+      steps: [
+        "Choose a folder. The file list loads (subfolders are shown as excluded — v1 renames files only).",
+        "Compose rules: find/replace in names, case changes, prefix/suffix, sequential numbering (start/step/zero-pad/position), or a replacement extension.",
+        "Read the preview: changed names are struck-through originals with teal new names; problems (duplicate targets, collisions with existing files, invalid characters) are flagged red and block execution.",
+        "Rename — if anything fails mid-way, already-renamed files roll back to their original names automatically.",
+      ],
+      tips: [
+        "Preview order is alphabetical and numbering follows it — sort your files by name before numbering photos (IMG_0001… style works well).",
+        "A target that collides with a file you're *not* renaming is blocked, even if that file would later move — rename in two passes if needed.",
+        "Case-only renames (photo.jpg → PHOTO.jpg) are supported and treated as real changes.",
+        "Keep originals safe: test the rule set on a copy of the folder first if the names matter (the preview is exact, but habits vary).",
+      ],
+    },
+    load: () => import("./batch-rename"),
+  },
+  {
+    id: "app-cleaner",
+    name: "App Cleaner & Leftovers",
+    tagline: "Uninstall apps cleanly, then hunt the AppData and registry leftovers they forgot.",
+    category: "Files",
+    icon: Eraser,
+    keywords: ["uninstall apps", "leftover files", "orphaned folders", "appdata cleaner", "remove app data", "project junk", "clean registry leftovers"],
+    guide: {
+      steps: [
+        "Installed apps: search the registry-derived list (HKLM/HKCU/WOW6432Node). Uninstall… shows the exact command that will run — confirm there, follow the app's own uninstaller (it may prompt for admin), then use the Registry tab to sweep leftovers.",
+        "Orphaned folders: scan AppData/ProgramData top-level folders that match no installed app/publisher. Confidence + size + last-touched age are shown; portable apps don't register, so verify before ticking anything.",
+        "Project junk: point it at your projects root. It reports only generated folders (node_modules, target, .venv, dist, build, caches…) by size — source and .git are never candidates. Recycle the stale ones; your tools regenerate them on demand.",
+        "Registry leftovers: enter the uninstalled app's name/publisher, scan HKCU/HKLM Software keys. HKCU keys delete only after you export a .reg backup (double-clicking it later restores the key); HKLM stays read-only.",
+        "Every file deletion goes to the Recycle Bin after a two-step review with totals — with an optional System Restore point first (needs admin; skipped gracefully otherwise).",
+      ],
+      tips: [
+        "Nothing is ever pre-ticked. The app's whole safety model is: scan → read → tick → review totals → Recycle Bin.",
+        "After uninstalling, some apps legitimately leave settings behind in case you reinstall — the Registry tab shows candidates, you decide.",
+        "A folder like AppData\\Local\\Temp or shared framework caches are excluded by design; personal Documents folders are never labelled orphans.",
+        "If an uninstaller hangs or errors, close it manually — Utility Hub only launches it; the uninstall UI belongs to that app (admin prompts included).",
+        "Desktop-only tool (registry + filesystem access) — the browser tab shows an explanation instead of a broken feature.",
+      ],
+    },
+    load: () => import("./app-cleaner"),
   },
   {
     id: "qr-generator",

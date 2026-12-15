@@ -220,6 +220,60 @@ the guide states plainly they are *not* certified legal e-signatures.
   (pdf.js chunk reported honestly). Manual checklist in `future-testing.md` (284-page navigation,
   zoom-change alignment, encrypted file, rotated page behaviour).
 
+### Sprint 9 — File Tools: duplicates, batch rename & app leftover scanner ✅ implemented (full tier, desktop-only; human safety pass deferred to `future-testing.md`)
+**Owner decisions:** full scope incl. registry uninstaller execution; deletions via **Windows Recycle Bin**
+(SHFileOperation), review-first, **nothing pre-ticked**; owner projects live under `C:\Users\j\Projects`
+(full of stale data, but nothing important may be deleted by false positives — safety design below).
+
+Three new registry tools (category *Files*, desktop-only — in browser they show a clear "desktop app" notice):
+1. **Duplicate Finder** — pick folders → size-group → SHA-256 hash groups (partial-hash prefilter) →
+   wasted-space groups with per-file size/age → checkbox review → Recycle Bin.
+2. **Batch Rename** — pick a folder → preview pipeline (find/replace, prefix/suffix, numbering
+   start/step/pad, case, extension) with collision detection → execute with rollback-on-failure.
+3. **App Leftover Scanner & Uninstaller** — tabs: *Installed apps* (registry HKLM/HKCU/WOW6432Node:
+   name/publisher/version/location/size; Uninstall runs the parsed command — backend re-reads the
+   registry entry, tokenizes quotes, never via shell, exact command shown before confirming,
+   quiet-string optional off by default) · *Orphaned folders* (top-level AppData Local/Roaming +
+   ProgramData folders matching no installed app/publisher, confidence + size + last-used) ·
+   *Project junk* (under a chosen projects root: generated dirs only — `node_modules`, `target`,
+   `.venv`/`venv`, `__pycache__`, `dist`/`build`/`out`/`bin`/`obj`, `.next`, caches — sized and aged;
+   whole projects and `.git` are never deletion candidates) · *Registry leftovers* (post-uninstall scan
+   of HKCU/HKLM\Software key names vs app/publisher; HKCU deletable only after `reg export` backup to a
+   quarantine folder, HKLM listed read-only).
+
+**Safety guardrails (exit-blocking):** deletion targets always user-checked (no pre-selection);
+backend hard-denies system roots (`C:\Windows`, `Program Files`, drive/profile roots) even if the UI
+asks; Recycle Bin restore path explained in-guide; best-effort System Restore point offered before
+deletion batches (needs admin — failure warns and never blocks, since Recycle Bin is the safety net);
+orphan confidence is heuristic and labelled as such (portable apps don't appear in the registry —
+false positives are expected and the UI must say so).
+
+**Architecture:** Rust commands in `src-tauri/src/file_tools.rs` registered in `lib.rs` —
+`list_installed_apps`, `run_uninstaller` (by registry key id, re-read backend-side), `scan_duplicates`
+(Channel progress + cancel flag), `scan_orphans`, `scan_project_junk`, `scan_registry_leftovers`,
+`export_registry_key` (via `reg.exe`), `delete_registry_key_hkcu`, `delete_to_recycle_bin`
+(`windows` crate SHFileOperationW, FOF_ALLOWUNDO), `create_restore_point` (best-effort PowerShell),
+`list_dir_entries`, `execute_rename` (validate-collisions-then-rename with reverse rollback).
+Crates: `winreg`, `sha2`, `windows` (Shell features). Capabilities: add `dialog:allow-open`;
+custom commands need no fs-plugin scope. Rust unit tests for name normalization/matching/grouping/
+rename-validation pure functions (`cargo test` joins the gate). Browser mode: tools detect non-Tauri
+and explain desktop-only instead of failing.
+
+**Exit criteria:** duplicates found in a sacrificial test folder and recycled (restorable) ·
+batch rename preview catches a deliberate collision and a clean rename round-trips ·
+orphan/project-junk reports reviewed against this machine (false positives recorded honestly) ·
+one harmless app uninstalled via the tool + leftover scan listed its keys · `npm run build`,
+`cargo test`, `npm run test:smoke` (desktop-only notices + cards), `npm run tauri build` ✅ recorded.
+Manual safety checklist in `future-testing.md` — real deletions only on sacrificial copies first.
+
+### Sprint 10 — Audio Trim & Video Trim (separate tools, planned sketch)
+Owner direction: offer **video trim** and **audio trim as a separate tool** (most audio people handle
+comes from video, but audio-only files deserve their own simple path; a future "extract audio from
+video" action can bridge them). Audio: WebAudio decode → waveform trim, fade in/out, volume/normalize,
+export WAV first (MP3 encoder evaluated). Video: the ffmpeg decision (wasm ~30 MB lazy chunk vs native
+sidecar binary size) gets its own Plan checkpoint — codec-copy trimming is fast but keyframe-bound,
+re-encode is precise but slow; no promise until that spike. Not part of Sprint 9.
+
 ### Candidate pool (post-Sprint 8, pick by value/effort when we get there)
 
 | Candidate | Replaces | Local feasibility | Notes |

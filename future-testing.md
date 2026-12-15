@@ -114,6 +114,20 @@ The automated clean-room simulation (`scripts/clean-room.ps1`) passed on the dev
 - [ ] **Single-instance:** double-clicking the exe (or the shortcut) twice focuses the one window instead of opening a second
 - [ ] **WebView2-missing machine (if handy):** on a machine without the runtime, observe the failure mode and confirm the README remedy text matches reality
 
+## Sprint 9 File Tools (pending — SAFETY-FIRST manual pass after implementation)
+
+Test on **sacrificial copies/folders first** (e.g. a `test-sacrifice` folder with copies of duplicates and junk-named folders). Never first-test deletions on real projects or real AppData.
+
+- [ ] **Duplicates:** sacrificial folder with 3 copies of a file + 2 renamed copies of another → groups correct, wasted size right → recycle the extras → files appear in the Windows Recycle Bin and Restore brings them back
+- [ ] **System-root guard:** try scanning `C:\Windows` (or selecting it as a root) → backend refuses/excludes with a clear message; deletion of a system path is impossible even if forced
+- [ ] **Batch rename:** copy a folder of dummy files → find/replace + numbering preview → deliberately create a collision (two files → same name) → detected and execution blocked → clean plan renames correctly → rename a locked/in-use file → partial failure rolls back already-renamed files
+- [ ] **Installed apps:** list matches Settings → Apps for a few known apps (names/publishers/sizes sane); uninstall command preview shows the exact parsed command for one app
+- [ ] **Uninstall (harmless app only):** install a tiny throwaway/test app first, uninstall it *through the tool* (try quiet OFF, then note quiet behaviour on a second throwaway if available) → post-uninstall leftover scan lists its folders/keys
+- [ ] **Orphan hunter false positives:** run on this machine → any *active* app's folder flagged is a bug to note here (portable apps are the expected false-positive class — record which)
+- [ ] **Project junk:** scan `C:\Users\j\Projects` (sacrificial subset first) → reported dirs are generated (`node_modules`, `target`, …) with believable sizes; no source/`.git` folder is ever offered for deletion; recycle one small `node_modules`, confirm the project still opens and can reinstall
+- [ ] **Registry leftovers:** after the throwaway uninstall, HKCU key export `.reg` is created before any HKCU deletion; HKLM entries show read-only; deleting the HKCU key then re-importing the `.reg` restores it
+- [ ] **Restore point:** with the offer enabled, observe whether this account can create one (admin?) — record success/failure text; deletion to Recycle Bin remains the safety net either way
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.
