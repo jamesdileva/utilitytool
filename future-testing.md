@@ -137,6 +137,18 @@ Test on **sacrificial copies/folders first** (e.g. a `test-sacrifice` folder wit
 - [ ] **Formats in:** MP3/OGG/M4A voice notes decode and trim; a >200 MB file (if handy) shows the size warning instead of hanging
 - [ ] **Preview:** play-selection honours the handles; loop toggle repeats cleanly; stopping mid-play is instant
 
+## Sprint 11 Video Trimmer (pending — manual pass after implementation)
+
+Use a real phone/screen recording clip (not just the generated fixture):
+
+- [ ] **Fast copy trim:** trim a 30 s section → completes in ~1 s; note the actual start vs requested (keyframe snap) and confirm the UI warning predicted it honestly
+- [ ] **Precise re-encode:** same section, precise mode → starts within a frame of requested; note the time it took for a 30 s 1080p clip (progress bar sanity)
+- [ ] **Extract audio:** export the soundtrack as MP3 → plays in car/phone apps → open it in Audio Trimmer and trim it there (the Sprint 10 bridge works end-to-end)
+- [ ] **Offline proof:** airplane mode (or network cable pulls) → first video trim still works (bundled core, no downloads console-side)
+- [ ] **Big file:** a >500 MB recording shows the memory warning path instead of a frozen tab
+- [ ] **Formats:** WebM/MOV/MKV inputs — record which preview and which trim (deterministic behaviour either way); MP4 output plays in VLC/browser/phone
+- [ ] **Preview loop:** play-selection loops the region only; seeking near the end doesn't overshoot into the next minutes
+
 ## Known limitations to observe during the manual pass
 
 - Split "every page"/batch downloads trigger one save dialog per file in the desktop app — acceptable for v1, noted in each tool's tips.

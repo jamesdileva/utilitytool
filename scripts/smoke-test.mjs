@@ -147,8 +147,8 @@ async function main() {
   try {
     await check("landing: 10 tool cards + search filters", async () => {
       await page.goto(BASE, { waitUntil: "networkidle" });
-      assert((await page.locator("article").count()) === 17, "expected 17 tool cards");
-      assert((await page.locator('a[href^="#/tool/"]').count()) === 17, "expected 17 tool card links");
+      assert((await page.locator("article").count()) === 18, "expected 18 tool cards");
+      assert((await page.locator('a[href^="#/tool/"]').count()) === 18, "expected 18 tool card links");
       await shot("landing");
       await page.getByPlaceholder(/Search tools/).fill("join pdf");
       await page.waitForFunction(() => document.querySelectorAll("article").length === 1);
@@ -299,6 +299,68 @@ async function main() {
       const mp3Bytes = readFileSync(await downloadPath(page.getByRole("button", { name: /Export MP3/ })));
       assert(mp3Bytes.length > 5000, `MP3 export suspiciously small (${mp3Bytes.length} bytes)`);
       assert(mp3Bytes[0] === 0xff && (mp3Bytes[1] & 0xe0) === 0xe0, "MP3 export missing frame-sync header");
+    });
+
+    await check("video-trimmer: copy+precise trim (ftyp/duration) and audio extract", async () => {
+      // Minimal MP4 mvhd duration reader (timescale/duration are BE uint32 in mvhd v0).
+      const mp4Duration = (buf) => {
+        const readBoxes = (start, end) => {
+          let off = start;
+          while (off + 8 <= end) {
+            const size = buf.readUInt32BE(off);
+            const type = buf.subarray(off + 4, off + 8).toString();
+            if (size < 8) break;
+            if (type === "mvhd") {
+              const version = buf[off + 8];
+              const tsOff = off + (version === 1 ? 20 : 12) + 8;
+              const timescale = buf.readUInt32BE(tsOff);
+              const dur = buf.readUInt32BE(tsOff + 4);
+              return timescale > 0 ? dur / timescale : 0;
+            }
+            if (type === "moov") {
+              const inner = readBoxes(off + 8, Math.min(end, off + size));
+              if (inner > 0) return inner;
+            }
+            off += size;
+          }
+          return 0;
+        };
+        return readBoxes(0, buf.length);
+      };
+      const downloadPath = async (locator) => {
+        const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 90000 }), locator.click()]);
+        return dl.path();
+      };
+
+      await tool("video-trimmer", "Video Trimmer");
+      await upload(path.join(ROOT, "test-docs/sample-video.mp4"));
+      await page.getByText(/0:04\.0/).first().waitFor();
+      await page.getByLabel("Trim start in seconds").fill("1");
+      await page.getByLabel("Trim end in seconds").fill("3");
+      await shot("video-trimmer");
+
+      const copyBytes = readFileSync(
+        await downloadPath(page.getByRole("button", { name: /Trim video \(MP4\)/ })),
+      );
+      assert(copyBytes.subarray(4, 8).toString() === "ftyp", "copy export missing MP4 ftyp box");
+      const copyDur = mp4Duration(copyBytes);
+      assert(copyDur > 1 && copyDur < 4.5, `copy duration out of expected range: ${copyDur.toFixed(2)}s`);
+
+      await page.getByRole("button", { name: "Precise re-encode" }).click();
+      await page.getByLabel("Trim end in seconds").fill("2");
+      const reBytes = readFileSync(
+        await downloadPath(page.getByRole("button", { name: /Trim video \(MP4\)/ })),
+      );
+      assert(reBytes.subarray(4, 8).toString() === "ftyp", "re-encode export missing MP4 ftyp box");
+      const reDur = mp4Duration(reBytes);
+      assert(Math.abs(reDur - 1) < 0.35, `precise duration expected ~1s, got ${reDur.toFixed(2)}s`);
+
+      const mp3Bytes = readFileSync(await downloadPath(page.getByRole("button", { name: /Extract audio/ })));
+      assert(mp3Bytes.length > 3000, `extracted MP3 suspiciously small (${mp3Bytes.length} bytes)`);
+      assert(
+        (mp3Bytes[0] === 0xff && (mp3Bytes[1] & 0xe0) === 0xe0) || mp3Bytes.subarray(0, 3).toString() === "ID3",
+        "extracted MP3 missing frame-sync/ID3 header",
+      );
     });
 
     await check("qr-generator: live preview + PNG download", async () => {

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Copy, Eraser, Fingerprint, KeyRound, Layers, Minimize2, Music, PenLine, PenTool, Pencil, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
+import { ArrowLeftRight, Braces, Clapperboard, Copy, Eraser, Fingerprint, KeyRound, Layers, Minimize2, Music, PenLine, PenTool, Pencil, QrCode, Scissors, SlidersHorizontal, Type, Image as ImageIcon } from "lucide-react";
 import type { ToolDef } from "./types";
 
 /**
@@ -290,6 +290,30 @@ export const TOOLS: ToolDef[] = [
       ],
     },
     load: () => import("./audio-trimmer"),
+  },
+  {
+    id: "video-trimmer",
+    name: "Video Trimmer",
+    tagline: "Cut clips fast or frame-accurately, and pull the audio out — bundled ffmpeg, offline.",
+    category: "Video",
+    icon: Clapperboard,
+    keywords: ["video trimmer", "cut video", "trim mp4", "shorten video", "extract audio from video", "clip video"],
+    guide: {
+      steps: [
+        "Open a video. Preview plays in the page (some containers like MKV may not preview in-browser — trimming still works, the duration is read by ffmpeg).",
+        "Set start/end seconds (Play selection loops your region so you can judge the cut).",
+        "Fast copy: near-instant stream copy — but the start snaps to the nearest keyframe, so the opening may precede your chosen time by a few seconds. The export result says so too.",
+        "Precise re-encode: frame-accurate, slower (single-thread WASM — roughly 9× slower than native ffmpeg; short clips take seconds, long ones minutes, with a progress bar). CRF slider trades size vs quality (23 is the balanced default).",
+        "Extract audio exports the soundtrack (selection or full) as MP3/WAV — then polish it in Audio Trimmer.",
+      ],
+      tips: [
+        "Outputs are MP4 (H.264 + AAC, faststart) for maximum compatibility. Files over 500 MB are refused — the WASM filesystem holds input+output in RAM.",
+        "The ffmpeg core is bundled in the app (that's why the installer is ~22 MB) and works fully offline after install. Bundled ffmpeg is subject to FFmpeg's LGPL/GPL licensing — see the project's license notices.",
+        "Copy mode is best for quick shares/clips from long recordings; precise mode is for exact speech boundaries in podcasts/interviews.",
+        "First trim in a session spends a few seconds loading the bundled engine — after that, copy cuts are effectively instant.",
+      ],
+    },
+    load: () => import("./video-trimmer"),
   },
   {
     id: "qr-generator",
